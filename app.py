@@ -14,6 +14,7 @@ from pathlib import Path
 import click
 from dotenv import load_dotenv
 from flask import Flask, render_template, request
+from markupsafe import Markup
 
 load_dotenv()
 
@@ -81,9 +82,22 @@ def sample_text() -> str:
     return SAMPLE_FILE.read_text(encoding="utf-8")
 
 
+ICON_DIR = BASE / "static" / "icons"
+_icons: dict[str, Markup] = {}
+
+
+def icon(name: str) -> Markup:
+    """Inline a bundled Lucide icon so it inherits the text colour."""
+    if name not in _icons:
+        svg = (ICON_DIR / f"{name}.svg").read_text(encoding="utf-8")
+        svg = svg[svg.index("<svg"):].replace("<svg", '<svg aria-hidden="true"', 1)
+        _icons[name] = Markup(svg)
+    return _icons[name]
+
+
 @app.context_processor
 def inject_mode():
-    return {"live": live_mode(), "model_name": MODEL}
+    return {"live": live_mode(), "model_name": MODEL, "icon": icon}
 
 
 def empty_form() -> dict:
@@ -144,10 +158,27 @@ def demo():
     return render_result(result, meta, redaction)
 
 
+SENTIMENT_ORDER = ["positive", "mixed", "neutral", "negative"]
+
+
+def donut_segments(sentiment: dict) -> list[dict]:
+    """Sentiment counts as donut segments: share and start offset in percent."""
+    total = sum(sentiment.values()) or 1
+    segments, start = [], 0.0
+    for key in SENTIMENT_ORDER:
+        share = sentiment[key] / total * 100
+        if share:
+            segments.append({"key": key, "count": sentiment[key], "share": share, "start": start})
+        start += share
+    return segments
+
+
 def render_result(result: dict, meta: dict, redaction):
     return render_template(
         "result.html", result=result, meta=meta, redaction=redaction,
         markdown=to_markdown(result, meta),
+        donut=donut_segments(result["sentiment"]),
+        max_theme=max((len(t["response_ids"]) for t in result["themes"]), default=1),
     )
 
 

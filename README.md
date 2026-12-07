@@ -60,7 +60,7 @@ lens/redact.py      Local removal of personal data (regular expressions + Finnis
 lens/analyze.py     The Claude API call: system prompt, JSON schema, error handling
 lens/verify.py      Quote matching, id checks, sentiment counts
 lens/report.py      Markdown export
-templates/, static/ Server-rendered HTML and CSS, no front-end build step
+templates/, static/ Server-rendered HTML, CSS and SVG charts, no front-end build step or JS library
 tests/              Unit tests for redaction, parsing and verification
 ```
 
@@ -70,6 +70,7 @@ Design choices:
 - **Trust, but verify.** The model groups and summarises, which it is good at. The app does what code is better at: exact matching, counting and range checks. A teacher should never see an invented quote presented as a student's words.
 - **Privacy by default.** Redaction happens on the server before the API call, and the report shows what was sent.
 - **Feedback is data, not instructions.** Responses are wrapped in tags, and the system prompt tells the model never to follow instructions found inside them.
+- **Metropolia's visual identity.** Colours (Metropolia Orange `#FF5000`, Dark Grey `#363E3C`, the secondary yellow, pink, mint and concrete) and chart styling follow Metropolia's public [visual guidelines](https://www.metropolia.fi/en/metropolias-brand-and-visual-guidelines/visual-guidelines). The brand fonts are licensed, so the app uses the free substitutes the guidelines name: Space Grotesk and Inter, bundled locally so no visitor data goes to a font CDN. The logo and the M element are deliberately not used: this is a student prototype, not an official Metropolia service. Icons are [Lucide](https://lucide.dev) (ISC licence).
 - **Model:** Claude Opus 5.5 (`claude-opus-5-5`) at medium effort. If a safety classifier declines a request, the API retries on Anthropic's recommended fallback model (`fallbacks: "default"`).
 
 ## Limitations and next steps

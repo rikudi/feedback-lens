@@ -2,20 +2,19 @@
 {% block content %}
 <section class="intro">
   <h1>What are your students actually saying?</h1>
-  <p>
+  <p class="lead">
     Paste the open-ended answers from a course feedback survey. Feedback Lens removes personal data,
     asks Claude to group the answers into concrete themes and next steps, and then checks every quote
     against the original feedback before showing it to you.
   </p>
   <p class="intro-links">
-    <a href="{{ url_for('index', sample=1) }}">Load the sample feedback</a>
-    <span aria-hidden="true">·</span>
-    <a href="{{ url_for('demo') }}">See a finished analysis</a>
+    <a class="button secondary" href="{{ url_for('index', sample=1) }}">{{ icon("message-square-text") }} Load the sample feedback</a>
+    <a class="button secondary" href="{{ url_for('demo') }}">{{ icon("sparkles") }} See a finished analysis</a>
   </p>
 </section>
 
 {% if error %}
-  <div class="alert" role="alert">{{ error }}</div>
+  <div class="alert" role="alert">{{ icon("triangle-alert") }} <span>{{ error }}</span></div>
 {% endif %}
 
 <form class="card form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyze-form">
@@ -44,11 +43,12 @@
   <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="e.g. Laura Mäkinen, Jussi">
 
   <p class="privacy-note">
-    E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced
-    with placeholders <strong>before</strong> anything is sent to the model.
+    {{ icon("shield-check") }}
+    <span>E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced
+    with placeholders <strong>before</strong> anything is sent to the model.</span>
   </p>
 
-  <button type="submit" id="submit">Analyse feedback</button>
+  <button type="submit" id="submit">{{ icon("sparkles") }} Analyse feedback</button>
   <p class="loading" id="loading" hidden>Analysing… this usually takes 20–60 seconds.</p>
 </form>
 

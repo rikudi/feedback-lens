@@ -8,21 +8,26 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('index') }}">
-      <span class="brand-mark" aria-hidden="true">◎</span> Feedback Lens
-    </a>
-    <span class="tagline">Open-ended course feedback into themes and next steps</span>
-    {% if live %}
-      <span class="badge badge-live" title="Analyses run with {{ model_name }}">Live · Claude API</span>
-    {% else %}
-      <span class="badge badge-demo" title="No API key found: only the bundled sample can be analysed">Demo mode</span>
-    {% endif %}
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">{{ icon("target") }}</span> Feedback Lens
+      </a>
+      <span class="tagline">Open-ended course feedback into themes and next steps</span>
+      {% if live %}
+        <span class="badge badge-live" title="Analyses run with {{ model_name }}">{{ icon("sparkles") }} Live · Claude API</span>
+      {% else %}
+        <span class="badge badge-demo" title="No API key found: only the bundled sample can be analysed">{{ icon("info") }} Demo mode</span>
+      {% endif %}
+    </div>
   </header>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    Prototype for the Metropolia <em>Student coders for AI projects</em> application. Sample data is synthetic.
+    <div class="header-inner">
+      <span>Student prototype for the Metropolia <em>Student coders for AI projects</em> application.</span>
+      <span>Not an official Metropolia service. Sample data is synthetic.</span>
+    </div>
   </footer>
 </body>
 </html>
