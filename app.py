@@ -8,12 +8,16 @@ Pipeline: parse input -> remove personal data -> Claude (structured JSON)
 import hashlib
 import json
 import os
+import queue
+import threading
+import time
+from collections import OrderedDict, deque
 from datetime import date
 from pathlib import Path
 
 import click
 from dotenv import load_dotenv
-from flask import Flask, make_response, redirect, render_template, request, send_from_directory
+from flask import Flask, Response, make_response, redirect, render_template, request, send_from_directory, stream_with_context
 from markupsafe import Markup
 
 load_dotenv()
@@ -35,6 +39,7 @@ SAMPLE_COURSES = {
 }
 SAMPLE_NAMES = "Laura Mäkinen, Jussi"
 COURSES_FILE = BASE / "data" / "courses.json"
+CACHE_DIR = BASE / "data" / "cache"  # saved analyses of the bundled test files
 LANGUAGES = {"English": "English", "Finnish": "Suomi"}
 REPORT_LANGUAGE = {"en": "English", "fi": "Finnish"}
 
@@ -71,31 +76,97 @@ def load_demo(lang: str = "en") -> dict | None:
     return None
 
 
-def run_pipeline(responses: list[str], names: list[str], course: str, language: str):
+# --- Cost control: saved analyses, a memory cache and limits on new API calls ---
+
+_memory: OrderedDict[str, dict] = OrderedDict()  # analyses made since the server started
+_calls: deque[tuple[float, str]] = deque()       # (time, client address) of new API calls
+_lock = threading.Lock()
+LIMIT_PER_HOUR = int(os.getenv("FEEDBACK_LENS_LIMIT_PER_HOUR", "5"))  # per client address
+LIMIT_PER_DAY = int(os.getenv("FEEDBACK_LENS_LIMIT_PER_DAY", "50"))   # all clients together
+
+
+def lookup(key: str) -> dict | None:
+    """An earlier analysis of exactly this input: saved in the repository or made since start-up."""
+    if key in _memory:
+        return _memory[key]
+    files = [*DEMO_FILES.values(), *sorted(CACHE_DIR.glob("*.json"))]
+    for path in files:
+        if path.exists():
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            if saved["input_sha256"] == key:
+                return saved
+    return None
+
+
+def client_address() -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    return forwarded.split(",")[0].strip() or request.remote_addr or "unknown"
+
+
+def check_limits(address: str) -> None:
+    """Refuse a new API call when the hourly or daily limit is used up.
+
+    The counters live in this process. On a host that runs several copies of
+    the app they are per copy, so the spend limit set for the API key is the
+    hard cap; these limits keep one visitor from using it all.
+    """
+    now = time.time()
+    with _lock:
+        while _calls and now - _calls[0][0] > 86400:
+            _calls.popleft()
+        if LIMIT_PER_DAY and len(_calls) >= LIMIT_PER_DAY:
+            raise AnalysisError("The demo has used up today's new analyses. The saved sample analyses still work.")
+        recent = sum(1 for when, who in _calls if who == address and now - when < 3600)
+        if LIMIT_PER_HOUR and recent >= LIMIT_PER_HOUR:
+            raise AnalysisError(f"You have reached the limit of {LIMIT_PER_HOUR} new analyses per hour. Try again later.")
+        _calls.append((now, address))
+
+
+def prepare(responses: list[str], names: list[str], course: str, language: str):
+    """Remove personal data and look for an earlier analysis of the same input."""
     redaction = redact_all(responses, names)
     key = cache_key(redaction.texts, course, language)
+    return redaction, key, lookup(key)
 
-    if live_mode():
-        analysis, model = analyze_feedback(redaction.texts, course, language)
-        source, created = "live", date.today().isoformat()
-    else:
-        cached = next((d for d in map(load_demo, LANGS) if d and d["input_sha256"] == key), None)
-        if not cached:
-            raise AnalysisError(
-                "Demo mode can only show the bundled sample analysis. "
-                "Add ANTHROPIC_API_KEY to .env to analyse your own feedback."
-            )
-        analysis, model, source, created = cached["analysis"], cached["model"], "cached", cached["created"]
 
-    result = verify(analysis, redaction.texts)
+def authorise_call(address: str) -> None:
+    if not live_mode():
+        raise AnalysisError(
+            "Demo mode can only show the bundled sample analysis. "
+            "Add ANTHROPIC_API_KEY to .env to analyse your own feedback."
+        )
+    check_limits(address)
+
+
+def call_model(redaction, key: str, course: str, language: str) -> dict:
+    analysis, model = analyze_feedback(redaction.texts, course, language)
+    record = {"analysis": analysis, "model": model, "created": date.today().isoformat(), "source": "live"}
+    with _lock:
+        _memory[key] = {**record, "source": "cached"}
+        while len(_memory) > 50:
+            _memory.popitem(last=False)
+    return record
+
+
+def finish(record: dict, redaction, course: str, language: str):
+    result = verify(record["analysis"], redaction.texts)
     meta = {
         "course": course,
         "language": language,
-        "model": model,
-        "source": source,
-        "date": created,
+        "model": record["model"],
+        "source": record.get("source", "cached"),
+        "date": record["created"],
         "redactions": redaction.total,
     }
+    return result, meta
+
+
+def run_pipeline(responses: list[str], names: list[str], course: str, language: str, address: str = "local"):
+    redaction, key, record = prepare(responses, names, course, language)
+    if record is None:
+        authorise_call(address)
+        record = call_model(redaction, key, course, language)
+    result, meta = finish(record, redaction, course, language)
     return result, meta, redaction
 
 
@@ -226,8 +297,7 @@ def inject_latest():
     return {"latest": {"themes": len(cached["analysis"]["themes"]), **checks}}
 
 
-@app.post("/analyze")
-def analyze():
+def read_form() -> tuple[dict, str, bytes]:
     form = {
         "text": request.form.get("text", ""),
         "course": request.form.get("course", "").strip(),
@@ -237,19 +307,72 @@ def analyze():
     if form["language"] not in LANGUAGES:
         form["language"] = "English"
     upload = request.files.get("file")
+    named = bool(upload and upload.filename)
+    return form, (upload.filename if named else ""), (upload.read() if named else b"")
+
+
+@app.post("/analyze")
+def analyze():
+    form, filename, file_bytes = read_form()
+    if "application/x-ndjson" in request.headers.get("Accept", ""):
+        return Response(stream_with_context(analyze_events(form, filename, file_bytes)),
+                        mimetype="application/x-ndjson", headers={"X-Accel-Buffering": "no", "Cache-Control": "no-store"})
     try:
-        responses = parse_responses(
-            text=form["text"],
-            filename=upload.filename if upload else "",
-            file_bytes=upload.read() if upload and upload.filename else b"",
-        )
+        responses = parse_responses(text=form["text"], filename=filename, file_bytes=file_bytes)
         result, meta, redaction = run_pipeline(
-            responses, parse_names(form["names"]), form["course"], form["language"]
+            responses, parse_names(form["names"]), form["course"], form["language"], client_address()
         )
     except (InputError, AnalysisError) as error:
         return render_index(form, code=request.form.get("course_code", ""), error=t(str(error)), status=400)
 
     return render_result(result, meta, redaction)
+
+
+def analyze_events(form: dict, filename: str, file_bytes: bytes):
+    """The same pipeline as a stream of JSON lines, one per finished stage.
+
+    The page shows these as they arrive, so the progress view reports what the
+    server has really done. The last line carries the finished result page.
+    """
+    def event(**data) -> str:
+        return json.dumps(data, ensure_ascii=False) + "\n"
+
+    try:
+        responses = parse_responses(text=form["text"], filename=filename, file_bytes=file_bytes)
+        redaction, key, record = prepare(responses, parse_names(form["names"]), form["course"], form["language"])
+        yield event(stage="protected", responses=len(responses), removed=redaction.total)
+
+        if record is not None:
+            yield event(stage="saved")
+        else:
+            authorise_call(client_address())
+            yield event(stage="analysing")
+            # The API call runs in a thread so the stream can send a line every
+            # few seconds; that keeps the connection open while the model works.
+            done: queue.Queue = queue.Queue()
+
+            def work():
+                try:
+                    done.put(call_model(redaction, key, form["course"], form["language"]))
+                except Exception as error:  # passed on to the request below
+                    done.put(error)
+
+            threading.Thread(target=work, daemon=True).start()
+            started = time.time()
+            while True:
+                try:
+                    record = done.get(timeout=4)
+                    break
+                except queue.Empty:
+                    yield event(stage="analysing", seconds=round(time.time() - started))
+            if isinstance(record, Exception):
+                raise record
+
+        yield event(stage="verifying")
+        result, meta = finish(record, redaction, form["course"], form["language"])
+        yield event(stage="done", html=render_result(result, meta, redaction))
+    except (InputError, AnalysisError) as error:
+        yield event(stage="error", message=t(str(error)))
 
 
 @app.get("/demo")
@@ -296,18 +419,14 @@ def render_result(result: dict, meta: dict, redaction):
     )
 
 
-@app.cli.command("make-demo")
-@click.option("--language", default="English", type=click.Choice(list(LANGUAGES)))
-def make_demo(language: str):
-    """Analyse the bundled sample with the API and save it as the demo."""
+def save_analysis(responses: list[str], names: str, course: str, language: str, path: Path) -> None:
+    """Analyse with the API and save the answer, keyed by the exact input."""
     if not has_credentials():
         raise click.ClickException("Set ANTHROPIC_API_KEY in .env first.")
-    responses = split_text(sample_text())
-    redaction = redact_all(responses, parse_names(SAMPLE_NAMES))
-    lang = next(code for code, name in REPORT_LANGUAGE.items() if name == language)
-    course, demo_file = SAMPLE_COURSES[lang], DEMO_FILES[lang]
+    redaction = redact_all(responses, parse_names(names))
     analysis, model = analyze_feedback(redaction.texts, course, language)
-    demo_file.write_text(json.dumps({
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps({
         "input_sha256": cache_key(redaction.texts, course, language),
         "course": course,
         "language": language,
@@ -316,8 +435,31 @@ def make_demo(language: str):
         "analysis": analysis,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     checks = verify(analysis, redaction.texts)["checks"]
-    click.echo(f"Saved {demo_file.name}: {len(analysis['themes'])} themes, "
+    click.echo(f"Saved {path.name}: {len(analysis['themes'])} themes, "
                f"quotes verified {checks['quotes_verified']}/{checks['quotes_total']}.")
+
+
+@app.cli.command("make-demo")
+@click.option("--language", default="English", type=click.Choice(list(LANGUAGES)))
+def make_demo(language: str):
+    """Analyse the bundled sample with the API and save it as the demo."""
+    lang = next(code for code, name in REPORT_LANGUAGE.items() if name == language)
+    save_analysis(split_text(sample_text()), SAMPLE_NAMES, SAMPLE_COURSES[lang], language, DEMO_FILES[lang])
+
+
+@app.cli.command("save-analysis")
+@click.argument("file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--course", default="")
+@click.option("--names", default="")
+@click.option("--language", default="English", type=click.Choice(list(LANGUAGES)))
+def save_analysis_command(file: Path, course: str, names: str, language: str):
+    """Analyse a feedback file once and keep the answer in data/cache/.
+
+    The app then serves that file's analysis from the saved copy, with the
+    same course name, names and language, without a new API call.
+    """
+    responses = parse_responses(filename=file.name, file_bytes=file.read_bytes())
+    save_analysis(responses, names, course, language, CACHE_DIR / f"{file.stem}-{language.lower()}.json")
 
 
 if __name__ == "__main__":

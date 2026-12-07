@@ -1,4 +1,8 @@
-"""Ask Claude to turn anonymised feedback into themes, actions and signals.
+"""Ask a language model to turn anonymised feedback into themes, actions and signals.
+
+This is the only module that talks to a model provider. The demo uses the
+Claude API; to use another model, replace analyze_feedback() with a call that
+returns the same JSON structure (SCHEMA). Nothing else in the app changes.
 
 The model answers in JSON that must match SCHEMA (structured outputs), so the
 app never has to parse free-form text. Everything the model claims is checked
@@ -10,7 +14,7 @@ import os
 
 import anthropic
 
-MODEL = os.getenv("FEEDBACK_LENS_MODEL", "claude-opus-5-5")
+MODEL = os.getenv("FEEDBACK_LENS_MODEL", "claude-sonnet-5-5")
 SENTIMENTS = ["positive", "mixed", "neutral", "negative"]
 
 SYSTEM_PROMPT = """You help university teachers make sense of open-ended course feedback from students.

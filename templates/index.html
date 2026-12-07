@@ -89,9 +89,7 @@
   </div>
 </section>
 
-{% if error %}
-  <div class="alert" role="alert">{{ icon("triangle-alert") }} <span>{{ error }}</span></div>
-{% endif %}
+<div class="alert" role="alert" id="form-error" {% if not error %}hidden{% endif %}>{{ icon("triangle-alert") }} <span>{{ error }}</span></div>
 
 <div class="workspace" id="workspace">
   <section class="panel catalogue" aria-labelledby="catalogue-title">
@@ -267,16 +265,16 @@
   <li class="tone-mint">{{ icon("lock") }} <span>{{ t("You can see exactly what was sent to the model.") }}</span></li>
 </ul>
 
-<div class="progress-overlay" id="progress" hidden role="status" aria-live="polite">
+<div class="progress-overlay" id="progress" hidden role="status" aria-live="polite" data-failed="{{ t('The connection to the server was lost. Try again.') }}">
   <div class="progress-card">
     <h2>{{ t("Analysing feedback") }}</h2>
     <ol class="progress-steps">
-      <li id="step-1"><span class="step-icon">{{ icon("lock") }}</span><div><strong>{{ t("Removing personal data") }}</strong><small>{{ t("Runs on this server, nothing has left yet") }}</small></div></li>
-      <li id="step-2"><span class="step-icon">{{ icon("sparkles") }}</span><div><strong>{{ t("Finding themes with Claude") }}</strong><small>{{ t("Usually 20–60 seconds") }}</small></div></li>
+      <li id="step-1"><span class="step-icon">{{ icon("lock") }}</span><div><strong>{{ t("Removing personal data") }}</strong><small id="step-1-note" data-done="{{ t('{n} items removed from {m} answers') }}">{{ t("Runs on this server, nothing has left yet") }}</small></div></li>
+      <li id="step-2"><span class="step-icon">{{ icon("sparkles") }}</span><div><strong>{{ t("Finding themes with Claude") }}</strong><small>{{ t("Usually under a minute; a saved analysis opens at once") }}</small></div></li>
       <li id="step-3"><span class="step-icon">{{ icon("circle-check") }}</span><div><strong>{{ t("Verifying quotes and counts") }}</strong><small>{{ t("Every quote is matched against the feedback") }}</small></div></li>
     </ol>
     <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
-    <p class="muted"><span id="elapsed">0</span> {{ t("s elapsed. The bar is an estimate; the page opens as soon as the analysis is ready.") }}</p>
+    <p class="muted"><span id="elapsed">0</span> {{ t("s elapsed. The steps are reported by the server; only the bar is an estimate.") }}</p>
   </div>
 </div>
 
@@ -373,23 +371,76 @@
     count();
   })();
 
-  // Progress view while the server works. The request is one POST, so the
-  // steps are timed estimates of what the server is doing, not live events.
-  document.getElementById("analyze-form").addEventListener("submit", function () {
-    document.getElementById("submit").disabled = true;
-    document.getElementById("progress").hidden = false;
+  // Progress view. The form is sent with fetch and the server answers with
+  // one JSON line per finished stage, so the steps show what has really
+  // happened. Only the bar is an estimate. Without JavaScript the form is
+  // posted normally and the result page simply opens when it is ready.
+  document.getElementById("analyze-form").addEventListener("submit", function (event) {
+    if (!window.fetch || !window.ReadableStream) return;
+    event.preventDefault();
+    const form = this;
+    const overlay = document.getElementById("progress");
     const fill = document.getElementById("progress-fill");
     const elapsed = document.getElementById("elapsed");
+    const note = document.getElementById("step-1-note");
+    const buttons = form.querySelectorAll("button[type=submit]");
     const step = (n, state) => document.getElementById("step-" + n).className = state;
     const started = Date.now();
+    const body = new FormData(form);
+    buttons.forEach(function (button) { button.disabled = true; });
+    [1, 2, 3].forEach(function (n) { step(n, ""); });
     step(1, "active");
-    setTimeout(function () { step(1, "done"); step(2, "active"); }, 900);
-    setInterval(function () {
+    fill.style.width = "0%";
+    overlay.hidden = false;
+    const timer = setInterval(function () {
       const seconds = (Date.now() - started) / 1000;
       elapsed.textContent = Math.floor(seconds);
       // Approaches 92 % but never claims to be finished.
-      fill.style.width = (92 * (1 - Math.exp(-seconds / 22))).toFixed(1) + "%";
+      fill.style.width = (92 * (1 - Math.exp(-seconds / 15))).toFixed(1) + "%";
     }, 250);
+
+    function stop(message) {
+      clearInterval(timer);
+      overlay.hidden = true;
+      buttons.forEach(function (button) { button.disabled = false; });
+      const alert = document.getElementById("form-error");
+      alert.querySelector("span").textContent = message;
+      alert.hidden = false;
+      alert.scrollIntoView({ block: "center" });
+    }
+    function handle(update) {
+      if (update.stage === "protected") {
+        note.textContent = note.dataset.done.replace("{n}", update.removed).replace("{m}", update.responses);
+        step(1, "done"); step(2, "active");
+      } else if (update.stage === "saved") {
+        step(2, "done");
+      } else if (update.stage === "verifying") {
+        step(2, "done"); step(3, "active");
+      } else if (update.stage === "done") {
+        clearInterval(timer);
+        document.open(); document.write(update.html); document.close();
+        window.scrollTo(0, 0);
+      } else if (update.stage === "error") {
+        stop(update.message);
+      }
+    }
+    fetch(form.action, { method: "POST", body: body, headers: { Accept: "application/x-ndjson" } })
+      .then(function (response) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        function read() {
+          return reader.read().then(function (chunk) {
+            buffer += decoder.decode(chunk.value || new Uint8Array(), { stream: !chunk.done });
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+            lines.filter(Boolean).forEach(function (line) { handle(JSON.parse(line)); });
+            if (!chunk.done) return read();
+          });
+        }
+        return read();
+      })
+      .catch(function () { stop(overlay.dataset.failed); });
   });
   // Reset when returning with the back button.
   window.addEventListener("pageshow", function (event) {

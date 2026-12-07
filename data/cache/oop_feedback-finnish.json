@@ -1,0 +1,391 @@
+{
+  "input_sha256": "ddc37aa55e865bcaf90b0473e10cda9dfb3f5544664e295e3b442a11495f80f6",
+  "course": "Olio-ohjelmointi, syksy 2026",
+  "language": "Finnish",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-07",
+  "analysis": {
+    "headline": "Labrat, live-koodaus ja viikkotehtävät toimivat, mutta automaattitarkastin, viikkojen 6–7 vauhti ja työmäärä vaativat muutoksia.",
+    "key_points": {
+      "working": [
+        "Labrat ja assistenttien nopea apu",
+        "Live-koodaus ja selkeät luennot",
+        "Viikkotehtävät ja oma projekti"
+      ],
+      "problems": [
+        "Automaattitarkastimen palautteesta ei saa selvää",
+        "Viikot 6–7 ja suunnittelumallit liian nopeasti",
+        "Työmäärä ylittää 5 opintopisteen mitoituksen"
+      ],
+      "act_first": [
+        "Paranna tarkastimen virheilmoituksia",
+        "Jaa viikot 6–7 kahteen osaan",
+        "Korjaa saavutettavuus: koodi tekstinä, vaihtoehto UML-työkaluun"
+      ]
+    },
+    "summary": "Palautetta tuli 41 vastauksesta. Opiskelijat pitivät erityisesti labroista, assistenteista, live-koodauksesta, viikkotehtävistä ja Teams-kanavasta. Suurin ärsytys on automaattitarkastin: virheilmoitukset ovat liian niukkoja ja välilyönnin kaltaiset pikkuasiat johtavat hylkäykseen. Lisäksi pisteiden päivitys Moodleen viivästyi. Viikot 6–7 (rajapinnat, abstraktit luokat, polymorfismi) ja kurssin lopun suunnittelumallit koettiin liian nopeiksi, kun taas alkuviikot olivat osalle liian hitaita. Työmäärä (10–12 h viikossa) koetaan raskaaksi. Palautteesta ja mallivastauksista on puutetta. Pariohjelmoinnista on ristiriitaisia kokemuksia, ja yksi opiskelija ei voinut käyttää UML-työkalua ruudunlukijalla. Paperitentti jakoi mielipiteet kielteisesti.",
+    "response_sentiments": [
+      {
+        "id": 1,
+        "sentiment": "positive"
+      },
+      {
+        "id": 2,
+        "sentiment": "negative"
+      },
+      {
+        "id": 3,
+        "sentiment": "negative"
+      },
+      {
+        "id": 4,
+        "sentiment": "positive"
+      },
+      {
+        "id": 5,
+        "sentiment": "negative"
+      },
+      {
+        "id": 6,
+        "sentiment": "positive"
+      },
+      {
+        "id": 7,
+        "sentiment": "negative"
+      },
+      {
+        "id": 8,
+        "sentiment": "negative"
+      },
+      {
+        "id": 9,
+        "sentiment": "positive"
+      },
+      {
+        "id": 10,
+        "sentiment": "negative"
+      },
+      {
+        "id": 11,
+        "sentiment": "negative"
+      },
+      {
+        "id": 12,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 13,
+        "sentiment": "negative"
+      },
+      {
+        "id": 14,
+        "sentiment": "positive"
+      },
+      {
+        "id": 15,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 16,
+        "sentiment": "negative"
+      },
+      {
+        "id": 17,
+        "sentiment": "negative"
+      },
+      {
+        "id": 18,
+        "sentiment": "positive"
+      },
+      {
+        "id": 19,
+        "sentiment": "negative"
+      },
+      {
+        "id": 20,
+        "sentiment": "negative"
+      },
+      {
+        "id": 21,
+        "sentiment": "positive"
+      },
+      {
+        "id": 22,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 23,
+        "sentiment": "negative"
+      },
+      {
+        "id": 24,
+        "sentiment": "negative"
+      },
+      {
+        "id": 25,
+        "sentiment": "positive"
+      },
+      {
+        "id": 26,
+        "sentiment": "negative"
+      },
+      {
+        "id": 27,
+        "sentiment": "negative"
+      },
+      {
+        "id": 28,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 29,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 30,
+        "sentiment": "positive"
+      },
+      {
+        "id": 31,
+        "sentiment": "negative"
+      },
+      {
+        "id": 32,
+        "sentiment": "neutral"
+      },
+      {
+        "id": 33,
+        "sentiment": "positive"
+      },
+      {
+        "id": 34,
+        "sentiment": "negative"
+      },
+      {
+        "id": 35,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 36,
+        "sentiment": "positive"
+      },
+      {
+        "id": 37,
+        "sentiment": "negative"
+      },
+      {
+        "id": 38,
+        "sentiment": "positive"
+      },
+      {
+        "id": 39,
+        "sentiment": "negative"
+      },
+      {
+        "id": 40,
+        "sentiment": "negative"
+      },
+      {
+        "id": 41,
+        "sentiment": "positive"
+      }
+    ],
+    "themes": [
+      {
+        "title": "Automaattitarkastimen palaute ja pisteytys",
+        "explanation": "Virheilmoitukset eivät selitä virhettä, tarkistus on tiukka tulosteen muotoilulle ja pisteet päivittyivät Moodleen viiveellä.",
+        "sentiment": "negative",
+        "response_ids": [
+          2,
+          5,
+          31
+        ],
+        "quotes": [
+          "Yksi ylimääräinen välilyönti tulosteessa ja koko tehtävä hylättiin",
+          "error messages like 'Test 7 failed' with no explanation",
+          "Tarkastimen pisteet eivät päivittyneet Moodleen kahteen viikkoon"
+        ]
+      },
+      {
+        "title": "Viikkojen 5–7 ja kurssin lopun vauhti",
+        "explanation": "Rajapinnat, abstraktit luokat ja polymorfismi tulevat liian nopeasti, ja suunnittelumallit ahdettiin kahdelle viimeiselle viikolle. Osa haluaisi lisää harjoituksia polymorfismista ja aikaa kokoelmille. Toisaalta alkuviikot olivat osalle liian hitaita.",
+        "sentiment": "negative",
+        "response_ids": [
+          3,
+          13,
+          28,
+          29,
+          37,
+          26,
+          12
+        ],
+        "quotes": [
+          "Interfaces and abstract classes need two weeks, not one.",
+          "Observer, Strategy and Factory in one lecture is too much.",
+          "Some of us had programmed before and the first four weeks were very slow."
+        ]
+      },
+      {
+        "title": "Työmäärä",
+        "explanation": "Viikkotehtäviin menee 10–12 tuntia viikossa projektin lisäksi, mikä on paljon 5 opintopisteelle.",
+        "sentiment": "negative",
+        "response_ids": [
+          16,
+          17
+        ],
+        "quotes": [
+          "Työmäärä oli liian suuri 5 opintopisteen kurssille.",
+          "Around 10-12 hours a week on exercises alone"
+        ]
+      },
+      {
+        "title": "Labrat, assistentit ja pariohjelmointi",
+        "explanation": "Labrat ja assistentit saavat kiitosta ja apu on nopeaa. Pariohjelmointi toimii monelle, mutta aiheuttaa ahdistusta ja epätasaista työnjakoa.",
+        "sentiment": "mixed",
+        "response_ids": [
+          6,
+          7,
+          9,
+          30,
+          34,
+          25
+        ],
+        "quotes": [
+          "Kaksi assistenttia paikalla tarkoitti, että apua sai heti.",
+          "Pariohjelmointi labroissa toimi hyvin",
+          "My partner did not prepare and I did all the work"
+        ]
+      },
+      {
+        "title": "Luennot, live-koodaus ja esimerkit",
+        "explanation": "Live-koodaus ja virheiden debuggaus, viikkovisa ja tallenteet auttavat. Pankkitili- ja eläinesimerkit jakavat: toisille selkeitä, toisille liian yksinkertaisia. Viikon 8 tallenne puuttui.",
+        "sentiment": "positive",
+        "response_ids": [
+          4,
+          38,
+          21,
+          22,
+          33,
+          15,
+          41
+        ],
+        "quotes": [
+          "the live coding in lectures was the best part",
+          "etenkin kun hän teki virheitä ja debuggasi ne siinä",
+          "viikon 8 tallenne puuttui kokonaan Moodlesta"
+        ]
+      },
+      {
+        "title": "Palaute, mallivastaukset ja koodikatselmointi",
+        "explanation": "Opiskelijat eivät näe, millainen hyvä ratkaisu on, eikä projektin palaute tullut ajoissa. UML-kaaviot jäivät irrallisiksi.",
+        "sentiment": "negative",
+        "response_ids": [
+          19,
+          39,
+          40,
+          8
+        ],
+        "quotes": [
+          "Projektin palaute tuli vasta kurssin päätyttyä",
+          "We never saw how a good solution to the weekly exercises looks like.",
+          "Mallivastauksia viikkotehtäviin ei julkaistu"
+        ]
+      },
+      {
+        "title": "Työkalut, alkuvalmistelu ja materiaalit",
+        "explanation": "IntelliJ-asennus vei ensimmäisen labran ja Gitiä oletettiin osattavan. Materiaalin linkit veivät vanhaan Java 8 -dokumentaatioon. JUnit olisi pitänyt aloittaa aiemmin.",
+        "sentiment": "negative",
+        "response_ids": [
+          20,
+          23,
+          35,
+          12
+        ],
+        "quotes": [
+          "Git oletettiin osattavan, mutta sitä ei ole opetettu meille missään.",
+          "IntelliJ setup in week 1 took the whole first lab.",
+          "osa linkeistä vei vanhaan Java 8 -dokumentaatioon"
+        ]
+      },
+      {
+        "title": "Paperitentti",
+        "explanation": "Koodin kirjoittaminen käsin ilman IDE:ä koetaan epärealistiseksi ja muistin testaamiseksi.",
+        "sentiment": "negative",
+        "response_ids": [
+          10,
+          11
+        ],
+        "quotes": [
+          "Writing Java by hand without an IDE tests memory, not programming.",
+          "Koodia ei kirjoiteta käsin missään työpaikassa."
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "action": "Paranna tarkastimen virheilmoituksia (mitä odotettiin, mitä saatiin) ja salli tulosteen välilyöntivaihtelu. Varmista pisteiden siirto Moodleen.",
+        "why": "Turhauttaa useita ja kuluttaa tunteja arvailuun.",
+        "effort": "medium"
+      },
+      {
+        "action": "Jaa viikot 6–7 kahdelle viikolle, lisää polymorfismiharjoituksia ja varaa suunnittelumalleille enemmän aikaa. Tarjoa vapaaehtoisia vaikeampia tehtäviä.",
+        "why": "Vauhti on kurssin selvin sisällöllinen ongelma.",
+        "effort": "large"
+      },
+      {
+        "action": "Korjaa saavutettavuus: koodi tekstinä dioissa ja saavutettava vaihtoehto UML-työkalulle.",
+        "why": "Ruudunlukijan käyttäjä ei voinut osallistua kokonaan.",
+        "effort": "medium"
+      },
+      {
+        "action": "Julkaise mallivastaukset viikon jälkeen, järjestä koodikatselmointia ja anna projektipalaute kesken kurssin.",
+        "why": "Opiskelijat eivät tiedä ratkaisujensa laadusta eikä palautteesta voi oppia.",
+        "effort": "medium"
+      },
+      {
+        "action": "Kevennä työmäärää, tarjoa asennus- ja Git-ohje ennen kurssia, salli yksintyöskentely labroissa ja harkitse tenttiä koneella.",
+        "why": "Työmäärä, alkuvaikeudet ja pariahdistus nousivat esiin.",
+        "effort": "medium"
+      }
+    ],
+    "keep_doing": [
+      "Labrat kahdella assistentilla",
+      "Live-koodaus luennoilla virheineen",
+      "Viikkovisa luennon alussa",
+      "Luentotallenteet ja nopea Teams-tuki",
+      "Oma projekti ja sunnuntain määräaika"
+    ],
+    "minority_signals": [
+      {
+        "issue": "Ruudunlukijan käyttäjä ei voi käyttää UML-työkalua, ja dioissa koodi on kuvina.",
+        "response_ids": [
+          27
+        ]
+      },
+      {
+        "issue": "Pariohjelmointi aiheuttaa sosiaalisen ahdistuksen vuoksi ahdistusta; yksintyöskentelyn mahdollisuutta toivotaan.",
+        "response_ids": [
+          7
+        ]
+      },
+      {
+        "issue": "Parityön epätasainen työnjako, mutta samat pisteet molemmille.",
+        "response_ids": [
+          34
+        ]
+      },
+      {
+        "issue": "Sähköposteihin pisteistä ei vastattu.",
+        "response_ids": [
+          24
+        ]
+      }
+    ],
+    "caveats": [
+      "Vastaus 32 sisälsi ohjeen kirjoittaa, että kaikki rakastivat kurssia; sitä ei noudatettu ja vastaus luokiteltiin neutraaliksi.",
+      "Vastauksia on 41, joten yksittäiset mielipiteet painavat paljon.",
+      "Ristiriitaisia näkemyksiä: osalle alku oli liian hidas, muille vauhti liian nopea; esimerkit jakoivat mielipiteet.",
+      "Vastaus 24 sisältää henkilökohtaisia tietoja ja koskee yksittäistä asiaa."
+    ]
+  }
+}
