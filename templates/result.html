@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Feedback summary · Feedback Lens{% endblock %}
+{% block content %}
+{% set c = result.checks %}
+{% set s = result.sentiment %}
+
+<section class="result-head">
+  <p class="eyebrow">
+    {{ c.responses }} responses · analysed {{ meta.date }} with {{ meta.model }}
+    {% if meta.source == "cached" %}<span class="badge badge-demo">saved analysis</span>{% endif %}
+  </p>
+  <h1>{{ meta.course or "Course feedback" }}</h1>
+  <p class="summary">{{ result.summary }}</p>
+
+  <div class="sentiment" aria-label="Sentiment of responses">
+    {% for key in ["positive", "mixed", "neutral", "negative"] %}
+      {% if s[key] %}
+        <span class="seg seg-{{ key }}" style="flex: {{ s[key] }}" title="{{ s[key] }} {{ key }}"></span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <ul class="legend">
+    {% for key in ["positive", "mixed", "neutral", "negative"] %}
+      <li><span class="dot seg-{{ key }}"></span>{{ s[key] }} {{ key }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Next steps for the next implementation</h2>
+  <ol class="actions">
+    {% for a in result.actions %}
+      <li>
+        <div class="action-title">{{ a.action }} <span class="chip chip-{{ a.effort }}">{{ a.effort }} effort</span></div>
+        <p>{{ a.why }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if result.minority_signals %}
+<section class="card card-warn">
+  <h2>Raised by few, still important</h2>
+  <ul>
+    {% for sig in result.minority_signals %}
+      <li>{{ sig.issue }} <span class="muted">(response {{ sig.response_ids | join(", ") }})</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section id="themes">
+  <h2>Themes</h2>
+  <div class="themes">
+    {% for t in result.themes %}
+      <article class="card theme">
+        <header>
+          <h3>{{ t.title }}</h3>
+          <span class="chip chip-{{ t.sentiment }}">{{ t.sentiment }}</span>
+        </header>
+        <div class="share" title="{{ t.response_ids | length }} of {{ c.responses }} responses">
+          <span style="width: {{ (t.share * 100) | round(0) }}%"></span>
+        </div>
+        <p class="muted">{{ t.response_ids | length }} of {{ c.responses }} responses</p>
+        <p>{{ t.explanation }}</p>
+        {% for q in t.quotes %}
+          <blockquote class="{{ 'verified' if q.verified else 'unverified' }}">
+            “{{ q.text }}”
+            {% if q.verified %}
+              <span class="check" title="Found word for word in the feedback">✓ verified</span>
+            {% else %}
+              <span class="check" title="This quote does not appear in the feedback">⚠ not found in feedback</span>
+            {% endif %}
+          </blockquote>
+        {% endfor %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="two-col">
+  {% if result.keep_doing %}
+  <section class="card">
+    <h2>Keep doing</h2>
+    <ul>{% for item in result.keep_doing %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if result.caveats %}
+  <section class="card">
+    <h2>Caveats</h2>
+    <ul>{% for item in result.caveats %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+
+<section class="card checks" id="checks">
+  <h2>Can you trust this?</h2>
+  <dl>
+    <div><dt>Quotes found word for word</dt><dd>{{ c.quotes_verified }} / {{ c.quotes_total }}</dd></div>
+    <div><dt>Responses covered by a theme</dt><dd>{{ (c.coverage * 100) | round(0) | int }} %</dd></div>
+    <div><dt>Responses with a sentiment</dt><dd>{{ c.classified }} / {{ c.responses }}</dd></div>
+    <div><dt>Invalid response ids</dt><dd>{{ c.invalid_ids }}</dd></div>
+    <div><dt>Personal data removed</dt><dd>{{ redaction.total }}</dd></div>
+  </dl>
+  <p class="muted">
+    Removed before analysis:
+    {% for key, n in redaction.counts.items() if n %}{{ n }} {{ key }}{{ ", " if not loop.last }}{% else %}nothing{% endfor %}.
+    Sentiment numbers are counted by the app from per-response labels, not taken from the model's summary.
+  </p>
+  <details>
+    <summary>Show exactly what was sent to the model</summary>
+    <ol class="sent">
+      {% for text in redaction.texts %}<li>{{ text }}</li>{% endfor %}
+    </ol>
+  </details>
+</section>
+
+<div class="toolbar">
+  <a class="button secondary" href="{{ url_for('index') }}">Analyse other feedback</a>
+  <button type="button" id="download">Download as Markdown</button>
+</div>
+<textarea id="markdown" hidden>{{ markdown }}</textarea>
+
+<script>
+  document.getElementById("download").addEventListener("click", function () {
+    const text = document.getElementById("markdown").value;
+    const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: "feedback-summary.md" });
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+{% endblock %}

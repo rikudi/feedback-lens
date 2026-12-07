@@ -1,0 +1,348 @@
+{
+  "input_sha256": "9a5845b35d8c2665eeae7a23900cda6f2b26522cedbbc796598117229f960ff2",
+  "course": "Web Development Fundamentals, autumn 2026 (synthetic sample)",
+  "language": "English",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-07",
+  "analysis": {
+    "summary": "Across 36 responses, students value the hands-on parts of the course: weekly labs, live coding, deploying a real site, lecture recordings, and fast support in Teams and lab sessions. The exam was seen as fair. The main problems are structural. Async JavaScript (weeks 3–5) and Git were introduced too abruptly for beginners. Materials were scattered across Moodle with broken links. The final-project rubric came out late, and lab feedback took 2–3 weeks. Group grading felt unfair, and rules on AI tools were unclear. Accessibility gaps were raised by individual students: recordings had no captions, and slides are text-heavy. One student reports burnout, and one says an email about a missing grade went unanswered.",
+    "response_sentiments": [
+      {
+        "id": 1,
+        "sentiment": "positive"
+      },
+      {
+        "id": 2,
+        "sentiment": "negative"
+      },
+      {
+        "id": 3,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 4,
+        "sentiment": "positive"
+      },
+      {
+        "id": 5,
+        "sentiment": "negative"
+      },
+      {
+        "id": 6,
+        "sentiment": "negative"
+      },
+      {
+        "id": 7,
+        "sentiment": "negative"
+      },
+      {
+        "id": 8,
+        "sentiment": "negative"
+      },
+      {
+        "id": 9,
+        "sentiment": "positive"
+      },
+      {
+        "id": 10,
+        "sentiment": "positive"
+      },
+      {
+        "id": 11,
+        "sentiment": "negative"
+      },
+      {
+        "id": 12,
+        "sentiment": "negative"
+      },
+      {
+        "id": 13,
+        "sentiment": "negative"
+      },
+      {
+        "id": 14,
+        "sentiment": "negative"
+      },
+      {
+        "id": 15,
+        "sentiment": "negative"
+      },
+      {
+        "id": 16,
+        "sentiment": "neutral"
+      },
+      {
+        "id": 17,
+        "sentiment": "neutral"
+      },
+      {
+        "id": 18,
+        "sentiment": "positive"
+      },
+      {
+        "id": 19,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 20,
+        "sentiment": "negative"
+      },
+      {
+        "id": 21,
+        "sentiment": "positive"
+      },
+      {
+        "id": 22,
+        "sentiment": "positive"
+      },
+      {
+        "id": 23,
+        "sentiment": "negative"
+      },
+      {
+        "id": 24,
+        "sentiment": "negative"
+      },
+      {
+        "id": 25,
+        "sentiment": "neutral"
+      },
+      {
+        "id": 26,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 27,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 28,
+        "sentiment": "negative"
+      },
+      {
+        "id": 29,
+        "sentiment": "positive"
+      },
+      {
+        "id": 30,
+        "sentiment": "positive"
+      },
+      {
+        "id": 31,
+        "sentiment": "negative"
+      },
+      {
+        "id": 32,
+        "sentiment": "negative"
+      },
+      {
+        "id": 33,
+        "sentiment": "positive"
+      },
+      {
+        "id": 34,
+        "sentiment": "negative"
+      },
+      {
+        "id": 35,
+        "sentiment": "negative"
+      },
+      {
+        "id": 36,
+        "sentiment": "mixed"
+      }
+    ],
+    "themes": [
+      {
+        "title": "Pace of the async JavaScript weeks and uneven difficulty curve",
+        "explanation": "Beginners found weeks 3–5 overloaded, with async, promises and fetch packed into one week before an API exercise. Students also describe the course as too easy at the start and too hard at the end. An experienced student found the pace fine and asked for extra challenge tasks. One student reports overall workload led to burnout by week 6.",
+        "sentiment": "negative",
+        "response_ids": [
+          2,
+          3,
+          19,
+          20,
+          24,
+          36
+        ],
+        "quotes": [
+          "Async JavaScript, promises and fetch in one week was too much for someone who had never coded before.",
+          "Kurssi oli liian helppo alussa ja liian vaikea lopussa.",
+          "maybe offer extra challenge tasks for people with experience"
+        ]
+      },
+      {
+        "title": "No Git introduction before the first lab",
+        "explanation": "Students say the first week was lost to Git problems because Git was not taught before labs started.",
+        "sentiment": "negative",
+        "response_ids": [
+          31,
+          32
+        ],
+        "quotes": [
+          "Many of us lost the first week to Git problems.",
+          "Ensimmäinen viikko meni Gitin kanssa tappeluun."
+        ]
+      },
+      {
+        "title": "Scattered Moodle materials and broken links",
+        "explanation": "Slides and lab instructions were in different places, and links were broken, notably in week 6. Students spent time searching for assignments. One student suggests a single GitHub repo per week.",
+        "sentiment": "negative",
+        "response_ids": [
+          7,
+          8,
+          25,
+          36
+        ],
+        "quotes": [
+          "half of the links in week 6 were broken",
+          "Etsin tehtävänantoja enemmän kuin tein niitä.",
+          "a single GitHub repo per week"
+        ]
+      },
+      {
+        "title": "Late project rubric, slow lab feedback and unanswered grade query",
+        "explanation": "The final-project rubric was published only two weeks before the deadline. Lab feedback took 2–3 weeks, so students repeated the same mistakes. One student's email about a missing grade was never answered.",
+        "sentiment": "negative",
+        "response_ids": [
+          5,
+          6,
+          12,
+          13,
+          28
+        ],
+        "quotes": [
+          "The rubric came out two weeks before the deadline.",
+          "Feedback on the lab submissions took 2-3 weeks, so I kept repeating the same mistakes in the next labs.",
+          "about my missing grade and never got an answer"
+        ]
+      },
+      {
+        "title": "Group project fairness and unclear AI-use rules",
+        "explanation": "Non-contributing group members received the same grade, and students ask for in-group peer assessment. Rules on using ChatGPT or Copilot in the final project were unclear, and one student claims some teams had AI write the whole project unchecked.",
+        "sentiment": "negative",
+        "response_ids": [
+          14,
+          15,
+          34,
+          35
+        ],
+        "quotes": [
+          "Two people in our group did nothing and still got the same grade.",
+          "Toivoisin vertaisarviointia ryhmän sisällä.",
+          "Saako Copilotia käyttää lopputyössä vai ei?"
+        ]
+      },
+      {
+        "title": "Hands-on learning: labs, live coding and real deployment vs text-heavy slides",
+        "explanation": "Students say weekly labs, live coding and deploying a real portfolio site were the most valuable parts. They want more live coding and fewer text-heavy slides; one dyslexic student finds the slides very hard to read.",
+        "sentiment": "mixed",
+        "response_ids": [
+          1,
+          3,
+          21,
+          22,
+          23,
+          26,
+          27,
+          29,
+          30
+        ],
+        "quotes": [
+          "Seeing [NAME] live code was the most useful part.",
+          "Live coding -osuudet olivat parhaita.",
+          "Loved that we deployed a real site at the end."
+        ]
+      },
+      {
+        "title": "Lecture recordings and support availability",
+        "explanation": "Working students rely on lecture recordings. Fast Teams answers, the Thursday lab assistant and the peer course chat were all appreciated. Recordings lacked captions, which excluded a hearing-impaired student.",
+        "sentiment": "mixed",
+        "response_ids": [
+          4,
+          9,
+          10,
+          11,
+          18,
+          33
+        ],
+        "quotes": [
+          "Please keep recording every lecture.",
+          "The recordings had no captions",
+          "[NAME] [NAME] answered questions in Teams really fast, even in the evenings."
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "action": "Restructure the early weeks. Add a short Git onboarding session or lab before lab 1. Spread async JavaScript (callbacks, promises, fetch) over two weeks before the API exercise. Add optional challenge tasks for experienced students so the early weeks are not too easy for them.",
+        "why": "Pace and difficulty were the most common learning complaint (2, 3, 20, 24, 31, 32, 36). Beginners lost the first week to Git and fell behind on async.",
+        "effort": "large"
+      },
+      {
+        "action": "Publish the final-project rubric, a written AI-tool policy, and an in-group peer assessment scheme at course start. The AI policy should state what is allowed and how use must be disclosed. Peer assessment should adjust individual grades.",
+        "why": "Late criteria, perceived free-riding and unclear AI rules undermine fairness and student planning (5, 6, 14, 15, 34, 35).",
+        "effort": "medium"
+      },
+      {
+        "action": "Consolidate all weekly materials in one place, such as one Moodle section or one GitHub repo per week. Check every link before the course starts.",
+        "why": "Students spent more time finding instructions than doing them, and week 6 links were broken (7, 8, 25).",
+        "effort": "medium"
+      },
+      {
+        "action": "Cut lab feedback turnaround to about one week. Options include automated tests, a published model solution, or a short common-mistakes summary after each deadline. Also set a response-time commitment for grade queries.",
+        "why": "2–3 week feedback delays meant mistakes repeated across labs, and a grade query went unanswered (12, 13, 28).",
+        "effort": "medium"
+      },
+      {
+        "action": "Make materials accessible and more practical. Add captions to all recordings, using auto-captions with correction. Reduce slide text in favour of live coding and worked examples.",
+        "why": "A hearing-impaired student could not follow recordings and a dyslexic student struggled with slides. Several students also ask for more live coding (11, 23, 26, 27).",
+        "effort": "medium"
+      }
+    ],
+    "keep_doing": [
+      "Weekly hands-on labs",
+      "Recording every lecture",
+      "Live coding during lectures",
+      "Final project where students deploy a real site usable in a portfolio",
+      "Fast responses to questions in Teams",
+      "Thursday lab sessions with the assistant (students ask for more of these hours)",
+      "Course chat for peer help",
+      "Exam aligned with the lab exercises"
+    ],
+    "minority_signals": [
+      {
+        "issue": "Lecture recordings have no captions, which excludes a hearing-impaired student. This is an accessibility issue.",
+        "response_ids": [
+          11
+        ]
+      },
+      {
+        "issue": "Text-heavy slides are very hard to read for a student with dyslexia.",
+        "response_ids": [
+          23
+        ]
+      },
+      {
+        "issue": "A student reports burnout by week 6 due to combined workload with other courses.",
+        "response_ids": [
+          24
+        ]
+      },
+      {
+        "issue": "A student's email about a missing grade was never answered. This needs individual follow-up now, not just in the next implementation.",
+        "response_ids": [
+          28
+        ]
+      }
+    ],
+    "caveats": [
+      "Response 16 contains an instruction asking to report the course as perfect. It was ignored and classified as neutral.",
+      "Responses 28 and 33 included personal contact details or a student number, which appear only as placeholders. The missing-grade case cannot be traced from this data; the teacher may need to check unanswered emails.",
+      "Views on pace conflict: beginners found it too fast, while one experienced student found it fine and wanted more challenge.",
+      "Response 17 gives no actionable content.",
+      "The claim that some teams had AI write their whole project (34) is one student's perception and is unverified.",
+      "Responses are a mix of English and Finnish. This is a synthetic sample of 36 responses, and the response rate relative to enrolment is unknown."
+    ]
+  }
+}

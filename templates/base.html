@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Feedback Lens{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark" aria-hidden="true">◎</span> Feedback Lens
+    </a>
+    <span class="tagline">Open-ended course feedback into themes and next steps</span>
+    {% if live %}
+      <span class="badge badge-live" title="Analyses run with {{ model_name }}">Live · Claude API</span>
+    {% else %}
+      <span class="badge badge-demo" title="No API key found: only the bundled sample can be analysed">Demo mode</span>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    Prototype for the Metropolia <em>Student coders for AI projects</em> application. Sample data is synthetic.
+  </footer>
+</body>
+</html>
