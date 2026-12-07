@@ -337,6 +337,7 @@ FI = {
     "Made by Riku Kaartoaho in December 2026 as the coding assignment for Metropolia's Student coders for AI projects position. It was built with Claude Code, an AI coding agent: the author chose the problem and what the tool must guarantee, the agent wrote most of the code, and the author reviewed and tested the result.":
         "Tekijä on Riku Kaartoaho, joulukuu 2026. Sovellus on koodaustehtävä Metropolian Student coders for AI projects -paikkaa varten. Se rakennettiin Claude Codella, tekoälyä käyttävällä koodausagentilla: tekijä valitsi ongelman ja sen, mitä työkalun pitää taata, agentti kirjoitti suurimman osan koodista, ja tekijä tarkisti ja testasi tuloksen.",
     "Source code on GitHub": "Lähdekoodi GitHubissa",
+    "Live demo": "Live-demo",
     "Try the demo": "Kokeile demoa",
 
     # Markdown export

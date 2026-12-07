@@ -11,6 +11,8 @@ A small Flask app built as the coding assignment for Metropolia's *Student coder
 ![Interface: English and Finnish](https://img.shields.io/badge/UI-English%20%C2%B7%20Suomi-FF5000)
 ![Tests: unittest](https://img.shields.io/badge/tests-unittest-8CEBA5)
 
+**[Open the live demo → feedback-lens-two.vercel.app](https://feedback-lens-two.vercel.app/)**
+
 [The problem](#the-problem) · [A tour of the demo](#a-tour-of-the-demo) · [Run it](#run-it) · [How it is built](#how-it-is-built) · [Limitations](#limitations-and-next-steps)
 
 ![Start page: the teacher workspace concept and the How it works section](docs/screenshots/start.png)
@@ -121,7 +123,7 @@ pip install -r requirements.txt
 flask --app app run
 ```
 
-Open http://127.0.0.1:5000.
+Open http://127.0.0.1:5000. The same app runs at https://feedback-lens-two.vercel.app/ (Vercel, deployed from `main` with no extra configuration).
 
 **Without an API key** the app runs in demo mode: *Finished analysis* shows a saved analysis of the sample, which the app produced with a real API call. **With a key**, copy `.env.example` to `.env`, add your `ANTHROPIC_API_KEY` and analyse any feedback. `flask --app app make-demo` re-creates the saved sample analysis (`--language Finnish` for the Finnish one), and `flask --app app save-analysis FILE` saves the analysis of any feedback file into `data/cache/`.
 
