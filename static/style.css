@@ -597,3 +597,10 @@ button.go:hover { background: var(--orange-50); border-color: var(--text); }
 .topnav { flex-wrap: nowrap; gap: 2px; }
 .topnav a { padding: 8px 9px; font-size: 0.85rem; white-space: nowrap; }
 .swatches { margin-bottom: 18px; }
+
+/* Placeholder swap, second version: the raw text collapses so no gap is left behind. */
+.swap { display: inline-flex; vertical-align: bottom; }
+.swap .raw { max-width: 0; padding: 0; overflow: hidden; }
+.swap .mask { justify-self: auto; align-self: center; }
+@keyframes swap-out { 0% { opacity: 1; max-width: 14em; padding: 0 4px; background: transparent; } 35%, 80% { opacity: 1; max-width: 14em; padding: 0 4px; background: var(--pink-50); } 100% { opacity: 0; max-width: 0; padding: 0; } }
+@keyframes swap-in { from { opacity: 0; max-width: 0; padding: 0; transform: scale(0.6); } to { max-width: 10em; } }
