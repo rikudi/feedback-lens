@@ -1,61 +1,141 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="intro">
-  <h1>What are your students actually saying?</h1>
-  <p class="lead">
-    Paste the open-ended answers from a course feedback survey. Feedback Lens removes personal data,
-    asks Claude to group the answers into concrete themes and next steps, and then checks every quote
-    against the original feedback before showing it to you.
-  </p>
-  <p class="intro-links">
-    <a class="button secondary" href="{{ url_for('index', sample=1) }}">{{ icon("message-square-text") }} Load the sample feedback</a>
-    <a class="button secondary" href="{{ url_for('demo') }}">{{ icon("sparkles") }} See a finished analysis</a>
-  </p>
+<section class="hero">
+  <div>
+    <p class="hero-kicker">Teacher workspace · concept</p>
+    <h1>What are your students actually saying?</h1>
+    <p class="lead">
+      Feedback Lens is designed as a panel on the teacher's workspace: open-ended course feedback goes in,
+      and themes, next steps and early warning signals come out, with personal data removed and every quote checked.
+    </p>
+  </div>
+  <ul class="hero-steps" aria-label="How it works">
+    <li class="tone-pink"><span>{{ icon("lock") }}</span><strong>1. Protect</strong>Personal data is removed on this server</li>
+    <li class="tone-yellow"><span>{{ icon("sparkles") }}</span><strong>2. Analyse</strong>Claude groups answers into themes</li>
+    <li class="tone-mint"><span>{{ icon("circle-check") }}</span><strong>3. Verify</strong>Every quote is matched word for word</li>
+  </ul>
 </section>
 
 {% if error %}
   <div class="alert" role="alert">{{ icon("triangle-alert") }} <span>{{ error }}</span></div>
 {% endif %}
 
-<form class="card form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyze-form">
-  <label for="text">Feedback responses <span class="hint">one per line, or separated by blank lines</span></label>
-  <textarea id="text" name="text" rows="14" placeholder="The weekly labs were the best part of the course...">{{ form.text }}</textarea>
-
-  <label for="file">…or upload a file <span class="hint">.txt or .csv export, up to 1 MB</span></label>
-  <input id="file" name="file" type="file" accept=".txt,.csv">
-
-  <div class="row">
-    <div>
-      <label for="course">Course <span class="hint">optional</span></label>
-      <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="e.g. Web Development Fundamentals, autumn 2026">
+<div class="workspace">
+  <section class="panel">
+    <header class="panel-head">{{ icon("book-open") }} My course implementations</header>
+    <div class="panel-body">
+      <p class="muted">Fictional courses that show how the panel would list feedback waiting for you.</p>
+      <ul class="course-list">
+        <li>
+          <a href="{{ url_for('index', sample=1) }}">
+            <span><strong>Web Development Fundamentals</strong><small>Autumn 2026 · sample data</small></span>
+            <span class="count" title="Open-ended answers">{{ latest.responses if latest else 36 }}</span>
+          </a>
+        </li>
+        <li class="disabled"><span><strong>Introduction to Databases</strong><small>Autumn 2026 · survey open until 18 Dec</small></span><span class="count count-muted">–</span></li>
+        <li class="disabled"><span><strong>Software Project 1</strong><small>Autumn 2026 · survey open until 20 Dec</small></span><span class="count count-muted">–</span></li>
+      </ul>
+      <a class="button secondary block" href="{{ url_for('index', sample=1) }}">{{ icon("message-square-text") }} Load the sample feedback</a>
     </div>
-    <div>
-      <label for="language">Report language</label>
-      <select id="language" name="language">
-        {% for value, label in languages.items() %}
-          <option value="{{ value }}" {% if form.language == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
+  </section>
+
+  <section class="panel panel-main">
+    <header class="panel-head">{{ icon("target") }} Feedback Lens</header>
+    <form class="panel-body form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyze-form">
+      <label for="text">Feedback responses <span class="hint">one per line, or separated by blank lines</span></label>
+      <textarea id="text" name="text" rows="11" placeholder="The weekly labs were the best part of the course...">{{ form.text }}</textarea>
+
+      <label for="file">…or upload a file <span class="hint">.txt or .csv export, up to 1 MB</span></label>
+      <input id="file" name="file" type="file" accept=".txt,.csv">
+
+      <div class="row">
+        <div>
+          <label for="course">Course <span class="hint">optional</span></label>
+          <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="e.g. Web Development Fundamentals, autumn 2026">
+        </div>
+        <div>
+          <label for="language">Report language</label>
+          <select id="language" name="language">
+            {% for value, label in languages.items() %}
+              <option value="{{ value }}" {% if form.language == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <label for="names">Names to remove <span class="hint">teachers and assistants, comma separated</span></label>
+      <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="e.g. Laura Mäkinen, Jussi">
+
+      <p class="privacy-note">
+        {{ icon("shield-check") }}
+        <span>E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced
+        with placeholders <strong>before</strong> anything is sent to the model.</span>
+      </p>
+
+      <button type="submit" id="submit">{{ icon("sparkles") }} Analyse feedback</button>
+    </form>
+  </section>
+
+  <div class="side">
+    <section class="panel">
+      <header class="panel-head">{{ icon("sparkles") }} Latest analysis</header>
+      <div class="panel-body">
+        {% if latest %}
+          <p><strong>Web Development Fundamentals</strong><br><span class="muted-inline">{{ latest.responses }} responses · {{ latest.themes }} themes · {{ latest.quotes_verified }}/{{ latest.quotes_total }} quotes verified</span></p>
+          <a class="button block" href="{{ url_for('demo') }}">Open the dashboard {{ icon("chevron-right") }}</a>
+        {% else %}
+          <p class="muted">No saved analysis yet.</p>
+        {% endif %}
+      </div>
+    </section>
+    <section class="panel">
+      <header class="panel-head">{{ icon("info") }} Good to know</header>
+      <div class="panel-body">
+        <ul class="facts">
+          <li>{{ icon("users") }} <span>Rare but important comments, such as accessibility or wellbeing, are shown separately so they are not lost.</span></li>
+          <li>{{ icon("file-text") }} <span>The report can be downloaded as Markdown for the course report.</span></li>
+          <li>{{ icon("lock") }} <span>You can see exactly what was sent to the model.</span></li>
+        </ul>
+      </div>
+    </section>
   </div>
+</div>
 
-  <label for="names">Names to remove <span class="hint">teachers and assistants, comma separated</span></label>
-  <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="e.g. Laura Mäkinen, Jussi">
-
-  <p class="privacy-note">
-    {{ icon("shield-check") }}
-    <span>E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced
-    with placeholders <strong>before</strong> anything is sent to the model.</span>
-  </p>
-
-  <button type="submit" id="submit">{{ icon("sparkles") }} Analyse feedback</button>
-  <p class="loading" id="loading" hidden>Analysing… this usually takes 20–60 seconds.</p>
-</form>
+<div class="progress-overlay" id="progress" hidden role="status" aria-live="polite">
+  <div class="progress-card">
+    <h2>Analysing feedback</h2>
+    <ol class="progress-steps">
+      <li id="step-1"><span class="step-icon">{{ icon("lock") }}</span><div><strong>Removing personal data</strong><small>Runs on this server, nothing has left yet</small></div></li>
+      <li id="step-2"><span class="step-icon">{{ icon("sparkles") }}</span><div><strong>Finding themes with Claude</strong><small>Usually 20–60 seconds</small></div></li>
+      <li id="step-3"><span class="step-icon">{{ icon("circle-check") }}</span><div><strong>Verifying quotes and counts</strong><small>Every quote is matched against the feedback</small></div></li>
+    </ol>
+    <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
+    <p class="muted"><span id="elapsed">0</span> s elapsed. The bar is an estimate; the page opens as soon as the analysis is ready.</p>
+  </div>
+</div>
 
 <script>
+  // Progress view while the server works. The request is one POST, so the
+  // steps are timed estimates of what the server is doing, not live events.
   document.getElementById("analyze-form").addEventListener("submit", function () {
     document.getElementById("submit").disabled = true;
-    document.getElementById("loading").hidden = false;
+    document.getElementById("progress").hidden = false;
+    const fill = document.getElementById("progress-fill");
+    const elapsed = document.getElementById("elapsed");
+    const step = (n, state) => document.getElementById("step-" + n).className = state;
+    const started = Date.now();
+    step(1, "active");
+    setTimeout(function () { step(1, "done"); step(2, "active"); }, 900);
+    setInterval(function () {
+      const seconds = (Date.now() - started) / 1000;
+      elapsed.textContent = Math.floor(seconds);
+      // Approaches 92 % but never claims to be finished.
+      fill.style.width = (92 * (1 - Math.exp(-seconds / 22))).toFixed(1) + "%";
+    }, 250);
+  });
+  // Reset when returning with the back button.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) location.reload();
   });
 </script>
 {% endblock %}

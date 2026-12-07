@@ -112,6 +112,17 @@ def index():
     return render_template("index.html", form=form, languages=LANGUAGES)
 
 
+@app.context_processor
+def inject_latest():
+    """Figures of the saved sample analysis for the workspace's "Latest analysis" panel."""
+    cached = load_demo()
+    if not cached:
+        return {"latest": None}
+    redaction = redact_all(split_text(sample_text()), parse_names(SAMPLE_NAMES))
+    checks = verify(cached["analysis"], redaction.texts)["checks"]
+    return {"latest": {"themes": len(cached["analysis"]["themes"]), **checks}}
+
+
 @app.post("/analyze")
 def analyze():
     form = {

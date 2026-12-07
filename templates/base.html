@@ -7,12 +7,17 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true"></div>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="{{ url_for('index') }}">
         <span class="brand-mark">{{ icon("target") }}</span> Feedback Lens
       </a>
-      <span class="tagline">Open-ended course feedback into themes and next steps</span>
+      <nav class="topnav" aria-label="Main">
+        <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">{{ icon("layout-dashboard") }} Teacher workspace</a>
+        <a href="{{ url_for('index', sample=1) }}">{{ icon("message-square-text") }} Sample feedback</a>
+        <a href="{{ url_for('demo') }}" class="{{ 'active' if request.endpoint == 'demo' }}">{{ icon("sparkles") }} Finished analysis</a>
+      </nav>
       {% if live %}
         <span class="badge badge-live" title="Analyses run with {{ model_name }}">{{ icon("sparkles") }} Live · Claude API</span>
       {% else %}
@@ -26,7 +31,7 @@
   <footer class="site-footer">
     <div class="header-inner">
       <span>Student prototype for the Metropolia <em>Student coders for AI projects</em> application.</span>
-      <span>Not an official Metropolia service. Sample data is synthetic.</span>
+      <span>Not an official Metropolia service. Courses and feedback shown are fictional.</span>
     </div>
   </footer>
 </body>
