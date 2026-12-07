@@ -116,6 +116,46 @@ FI = {
         "Raportin voi ladata Markdown-tiedostona kurssiraporttia varten.",
     "You can see exactly what was sent to the model.": "Näet tarkalleen, mitä mallille lähetettiin.",
 
+    # Course catalogue
+    "Autumn 2026": "Syksy 2026",
+    "Spring 2026": "Kevät 2026",
+    "implementations where you are the teacher": "toteutukset, joissa olet opettajana",
+    "Search courses": "Hae kursseja",
+    "Mock catalogue: all courses are fictional.": "Mallikatalogi: kaikki kurssit ovat kuvitteellisia.",
+    "Where does this list come from?": "Mistä tämä lista tulee?",
+    "Search by course name or code": "Hae kurssin nimellä tai tunnuksella",
+    "Show": "Näytä",
+    "All": "Kaikki",
+    "Ready to analyse": "Valmis analysoitavaksi",
+    "Survey open": "Kysely auki",
+    "Analysed": "Analysoitu",
+    "Too few answers": "Liian vähän vastauksia",
+    "{n} answers so far · closes {day}": "{n} vastausta tähän mennessä · sulkeutuu {day}",
+    "{n} answers · analysed {day}": "{n} vastausta · analysoitu {day}",
+    "{n} answers · closed {day}": "{n} vastausta · sulkeutui {day}",
+    "No courses match the search.": "Haulla ei löytynyt kursseja.",
+    "About this list": "Tietoa tästä listasta",
+    "Where does the course data come from?": "Mistä kurssitiedot tulevat?",
+    "In this demo, from a mock file (data/courses.json): every course and number is fictional. In real use the list would come from the school's study register and the answers from the course feedback survey, so the teacher would not need to copy anything by hand.":
+        "Tässä demossa mallitiedostosta (data/courses.json): kaikki kurssit ja luvut ovat kuvitteellisia. Oikeassa käytössä lista tulisi oppilaitoksen opintorekisteristä ja vastaukset kurssipalautekyselystä, eikä opettajan tarvitsisi kopioida mitään käsin.",
+    "Which courses are shown?": "Mitkä kurssit näytetään?",
+    "All your own implementations from the current and the previous term. Nothing is hidden: the status shows whether the survey is still open, ready to analyse, already analysed or has too few answers. Analysed courses stay in the list so you can reopen their dashboard, and the filter above narrows the list.":
+        "Kaikki omat toteutuksesi kuluvalta ja edelliseltä lukukaudelta. Mitään ei piiloteta: tila kertoo, onko kysely vielä auki, valmis analysoitavaksi, jo analysoitu vai onko vastauksia liian vähän. Analysoidut kurssit pysyvät listassa, jotta voit avata niiden koontinäkymän uudelleen, ja yllä olevalla suodattimella voit rajata listaa.",
+    "Selected course": "Valittu kurssi",
+    "Students": "Opiskelijoita",
+    "Answers": "Vastauksia",
+    "Response rate": "Vastausprosentti",
+    "Analysed on {day} – {themes} themes, {ok}/{total} quotes verified. The {n} answers are loaded below, so you can also run the analysis again.":
+        "Analysoitu {day} – {themes} teemaa, {ok}/{total} lainausta tarkistettu. Kurssin {n} vastausta on ladattu alle, joten voit myös ajaa analyysin uudelleen.",
+    "The {n} answers of this course are loaded below. This is the sample course of the demo.":
+        "Tämän kurssin {n} vastausta on ladattu alle. Tämä on demon esimerkkikurssi.",
+    "This is a mock course: its feedback is not included in the demo. Paste your own feedback below, or pick the sample course to see the whole flow.":
+        "Tämä on mallikurssi: sen palautteet eivät ole mukana demossa. Liitä oma palautteesi alle tai valitse esimerkkikurssi, niin näet koko kulun.",
+    "Pick the sample course": "Valitse esimerkkikurssi",
+    "Feedback": "Palaute",
+    "Report settings": "Raportin asetukset",
+    "Course name in the report": "Kurssin nimi raportissa",
+
     # Progress view
     "Analysing feedback": "Palautetta analysoidaan",
     "Removing personal data": "Poistetaan henkilötiedot",

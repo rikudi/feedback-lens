@@ -34,6 +34,7 @@ SAMPLE_COURSES = {
     "fi": "Web-kehityksen perusteet, syksy 2026 (synteettinen esimerkki)",
 }
 SAMPLE_NAMES = "Laura Mäkinen, Jussi"
+COURSES_FILE = BASE / "data" / "courses.json"
 LANGUAGES = {"English": "English", "Finnish": "Suomi"}
 REPORT_LANGUAGE = {"en": "English", "fi": "Finnish"}
 
@@ -138,12 +139,68 @@ def set_lang(code: str):
     return response
 
 
+# Catalogue statuses, in the order the list is sorted and the filters are shown.
+STATUSES = ["ready", "open", "analysed", "few"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def short_date(iso: str, lang: str) -> str:
+    year, month, day = (int(part) for part in iso.split("-"))
+    return f"{day}.{month}." if lang == "fi" else f"{day} {MONTHS[month - 1]}"
+
+
+def load_catalogue(lang: str) -> dict:
+    """The mock course catalogue, with texts in the interface language.
+
+    The sample course is the only one with real feedback in the demo. Its
+    figures come from the sample itself, and it is "analysed" when a saved
+    analysis exists.
+    """
+    data = json.loads(COURSES_FILE.read_text(encoding="utf-8"))
+    saved = load_demo(lang)
+    courses = []
+    for raw in data["courses"]:
+        course = {**raw, "name": raw["name"][lang], "sample": raw.get("sample", False)}
+        if course["sample"]:
+            course["responses"] = len(split_text(sample_text()))
+            if saved:
+                course.update(status="analysed", date=saved["created"])
+        course["term"] = translate(lang, course["term"])
+        course["rate"] = round(course["responses"] / course["students"] * 100)
+        course["day"] = short_date(course["date"], lang)
+        courses.append(course)
+    current = courses[0]["term"]  # the file lists the current term first
+    courses.sort(key=lambda c: (not c["sample"], c["term"] != current, STATUSES.index(c["status"])))
+    counts = {status: sum(c["status"] == status for c in courses) for status in STATUSES}
+    return {"teacher": data["teacher"], "courses": courses, "counts": counts}
+
+
+def render_index(form: dict, code: str = "", error: str = "", status: int = 200):
+    """The workspace: the course catalogue and the Feedback Lens panel for one course."""
+    lang = ui_lang()
+    catalogue = load_catalogue(lang)
+    courses = catalogue["courses"]
+    selected = next((c for c in courses if c["code"] == code), None)
+    if selected is None and not error:
+        selected = next(c for c in courses if c["sample"])
+    if selected and not error:
+        if selected["sample"]:
+            form.update(text=sample_text(), course=SAMPLE_COURSES[lang], names=SAMPLE_NAMES)
+        else:
+            form.update(course=f"{selected['name']}, {selected['term'].lower()}")
+    chosen = request.args.get("filter", "all")
+    if chosen not in STATUSES:
+        chosen = "all"
+    return render_template(
+        "index.html", form=form, languages=LANGUAGES, error=error,
+        catalogue=catalogue, selected=selected, chosen=chosen, statuses=STATUSES,
+        visible=[c for c in courses if chosen in ("all", c["status"])],
+    ), status
+
+
 @app.get("/")
 def index():
-    form = empty_form()
-    if request.args.get("sample"):
-        form.update(text=sample_text(), course=SAMPLE_COURSES[ui_lang()], names=SAMPLE_NAMES)
-    return render_template("index.html", form=form, languages=LANGUAGES)
+    return render_index(empty_form(), code=request.args.get("course", ""))
 
 
 @app.context_processor
@@ -178,7 +235,7 @@ def analyze():
             responses, parse_names(form["names"]), form["course"], form["language"]
         )
     except (InputError, AnalysisError) as error:
-        return render_template("index.html", form=form, languages=LANGUAGES, error=t(str(error))), 400
+        return render_index(form, code=request.form.get("course_code", ""), error=t(str(error)), status=400)
 
     return render_result(result, meta, redaction)
 
@@ -189,7 +246,7 @@ def demo():
     cached = load_demo(ui_lang())
     if not cached:
         error = t("No saved demo analysis yet. Create one with: flask --app app make-demo")
-        return render_template("index.html", form=empty_form(), languages=LANGUAGES, error=error), 404
+        return render_index(empty_form(), error=error, status=404)
     redaction = redact_all(split_text(sample_text()), parse_names(SAMPLE_NAMES))
     result = verify(cached["analysis"], redaction.texts)
     meta = {

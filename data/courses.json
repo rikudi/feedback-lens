@@ -1,0 +1,16 @@
+{
+  "_comment": "Mock course catalogue for the demo. Every course, code and number is fictional. In real use this list would come from the school's study register, not from a file.",
+  "teacher": "Demo Teacher",
+  "courses": [
+    {"code": "FL00AA10-3004", "name": {"en": "Web Development Fundamentals", "fi": "Web-kehityksen perusteet"}, "term": "Autumn 2026", "group": "TVT25-A", "students": 58, "responses": 36, "status": "ready", "date": "2026-12-04", "sample": true},
+    {"code": "FL00AA20-3002", "name": {"en": "Object-Oriented Programming", "fi": "Olio-ohjelmointi"}, "term": "Autumn 2026", "group": "TVT25-A", "students": 58, "responses": 41, "status": "ready", "date": "2026-12-04"},
+    {"code": "FL00AB15-3001", "name": {"en": "Data Structures and Algorithms", "fi": "Tietorakenteet ja algoritmit"}, "term": "Autumn 2026", "group": "TVT24-O", "students": 45, "responses": 27, "status": "ready", "date": "2026-12-05"},
+    {"code": "FL00AC05-3003", "name": {"en": "User Interface Design Basics", "fi": "Käyttöliittymäsuunnittelun perusteet"}, "term": "Autumn 2026", "group": "TVT25-C", "students": 39, "responses": 19, "status": "ready", "date": "2026-12-05"},
+    {"code": "FL00AA30-3005", "name": {"en": "Introduction to Databases", "fi": "Tietokantojen perusteet"}, "term": "Autumn 2026", "group": "TVT25-B", "students": 61, "responses": 22, "status": "open", "date": "2026-12-18"},
+    {"code": "FL00AD40-3001", "name": {"en": "Software Project 1", "fi": "Ohjelmistoprojekti 1"}, "term": "Autumn 2026", "group": "TVT24-S", "students": 34, "responses": 12, "status": "open", "date": "2026-12-20"},
+    {"code": "FL00AD55-3002", "name": {"en": "Innovation Project", "fi": "Innovaatioprojekti"}, "term": "Autumn 2026", "group": "TVT23-S", "students": 28, "responses": 9, "status": "open", "date": "2026-12-22"},
+    {"code": "FL00AE90-3001", "name": {"en": "Thesis Seminar", "fi": "Opinnäytetyöseminaari"}, "term": "Autumn 2026", "group": "TVT22-S", "students": 9, "responses": 2, "status": "few", "date": "2026-12-01"},
+    {"code": "FL00AA10-3003", "name": {"en": "Web Development Fundamentals", "fi": "Web-kehityksen perusteet"}, "term": "Spring 2026", "group": "TVT24-K", "students": 52, "responses": 31, "status": "analysed", "date": "2026-05-22"},
+    {"code": "FL00AA05-3006", "name": {"en": "Programming Basics (Python)", "fi": "Ohjelmoinnin perusteet (Python)"}, "term": "Spring 2026", "group": "TVT25-K", "students": 64, "responses": 44, "status": "analysed", "date": "2026-05-20"}
+  ]
+}

@@ -92,6 +92,29 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual([q["verified"] for q in result["themes"][0]["quotes"]], [True, False])
 
 
+class Workspace(unittest.TestCase):
+    def setUp(self):
+        import app
+        self.app = app
+        self.client = app.app.test_client()
+
+    def test_catalogue_statuses_and_sample_course(self):
+        with self.app.app.test_request_context("/"):
+            catalogue = self.app.load_catalogue("en")
+        self.assertEqual(sum(catalogue["counts"].values()), len(catalogue["courses"]))
+        sample = catalogue["courses"][0]
+        self.assertTrue(sample["sample"])
+        self.assertEqual(sample["responses"], 36)
+
+    def test_filter_and_course_selection(self):
+        page = self.client.get("/?lang=en&filter=open").get_data(as_text=True)
+        self.assertIn("Introduction to Databases", page)
+        self.assertNotIn("Data Structures and Algorithms", page)
+        page = self.client.get("/?lang=en&course=FL00AA20-3002").get_data(as_text=True)
+        self.assertIn("This is a mock course", page)
+        self.assertEqual(self.client.get("/?lang=fi&course=unknown").status_code, 200)
+
+
 class Translations(unittest.TestCase):
     def test_every_template_text_has_a_finnish_translation(self):
         root = Path(__file__).parent.parent

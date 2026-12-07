@@ -24,7 +24,9 @@ That causes three problems:
 4. **Checks the answer before showing it.** Every quote is matched word for word against the feedback and flagged if it isn't found. Response ids are range-checked, and the sentiment numbers are counted by the app from per-response labels instead of being taken from the model's own summary.
 5. **Shows a dashboard** the teacher can act on and download as Markdown for a course report. The page also shows exactly what was sent to the model.
 
-The start page is laid out as a **teacher workspace**: a column of course implementations, the Feedback Lens panel and a side column with the latest analysis. The idea is that the tool would live as one panel on the teachers' desktop in Metropolia's OMA portal, so the layout borrows OMA's structure (top navigation, panels with coloured headers). The courses listed are fictional. While an analysis runs, a progress view shows the three stages (protect, analyse, verify).
+The start page is laid out as a **teacher workspace**: a course catalogue on the left and the Feedback Lens panel for the selected course on the right. The idea is that the tool would live as one panel on the teachers' desktop in Metropolia's OMA portal, so the layout borrows OMA's structure (top navigation, panels with coloured headers). While an analysis runs, a progress view shows the three stages (protect, analyse, verify).
+
+The **course catalogue is mock data** (`data/courses.json`, ten fictional implementations). Each course has a status: *ready to analyse*, *survey open*, *analysed* or *too few answers*. All of the teacher's implementations are listed, analysed ones included, and the list can be filtered by status and searched. Only the sample course has feedback in the demo; picking another course says so. The page itself answers the two questions a new user will have: where the course data comes from (here a mock file, in real use the study register and the feedback survey) and which courses are shown.
 
 An animated **How it works** section walks a first-time user through the four steps with a small example: answers come in, personal data turns into placeholders, themes appear, a quote gets its "verified" stamp. It plays by itself, stops when you pick a step, and stays still for users who have asked their system to reduce motion.
 
@@ -36,7 +38,7 @@ The sample in `data/sample_feedback.txt` is synthetic: 36 answers in Finnish and
 
 | Input | Analysis |
 |---|---|
-| ![Teacher workspace with the sample feedback](docs/screenshots/input.png) | ![Themes with verified quotes](docs/screenshots/themes.png) |
+| ![Teacher workspace: course catalogue and the Feedback Lens panel](docs/screenshots/input.png) | ![Themes with verified quotes](docs/screenshots/themes.png) |
 
 ![Trust checks and the data sent to the model](docs/screenshots/checks.png)
 
@@ -71,6 +73,7 @@ lens/analyze.py     The Claude API call: system prompt, JSON schema, error handl
 lens/verify.py      Quote matching, id checks, sentiment counts
 lens/report.py      Markdown export
 lens/i18n.py        Interface texts in English and Finnish
+data/courses.json   Mock course catalogue (fictional)
 templates/, static/ Server-rendered HTML, CSS and SVG charts, no front-end build step or JS library
 tests/              Unit tests for redaction, parsing, verification and translations
 ```

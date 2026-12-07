@@ -7,7 +7,7 @@
     <p class="lead">{{ t("Feedback Lens is designed as a panel on the teacher's workspace: open-ended course feedback goes in, and themes, next steps and early warning signals come out, with personal data removed and every quote checked.") }}</p>
   </div>
   <div class="hero-actions">
-    <a class="button" href="{{ url_for('index', sample=1) }}#analyze-form">{{ icon("message-square-text") }} {{ t("Try with the sample feedback") }}</a>
+    <a class="button" href="{{ url_for('index') }}#workspace">{{ icon("message-square-text") }} {{ t("Try with the sample feedback") }}</a>
     <a class="button secondary" href="{{ url_for('demo') }}">{{ icon("sparkles") }} {{ t("See a finished analysis") }}</a>
   </div>
 </section>
@@ -93,86 +93,146 @@
   <div class="alert" role="alert">{{ icon("triangle-alert") }} <span>{{ error }}</span></div>
 {% endif %}
 
-<div class="workspace">
-  <section class="panel">
-    <header class="panel-head">{{ icon("book-open") }} {{ t("My course implementations") }}</header>
+<div class="workspace" id="workspace">
+  <section class="panel catalogue" aria-labelledby="catalogue-title">
+    <header class="panel-head"><span id="catalogue-title">{{ icon("book-open") }} {{ t("My course implementations") }}</span> <span class="head-count">{{ catalogue.courses | length }}</span></header>
     <div class="panel-body">
-      <p class="muted">{{ t("Fictional courses that show how the panel would list feedback waiting for you.") }}</p>
-      <ul class="course-list">
-        <li>
-          <a href="{{ url_for('index', sample=1) }}#analyze-form">
-            <span><strong>{{ t("Web Development Fundamentals") }}</strong><small>{{ t("Autumn 2026 · sample data") }}</small></span>
-            <span class="count" title="{{ t('Open-ended answers') }}">{{ latest.responses if latest else 36 }}</span>
-          </a>
-        </li>
-        <li class="disabled"><span><strong>{{ t("Introduction to Databases") }}</strong><small>{{ t("Autumn 2026 · survey open until 18 Dec") }}</small></span><span class="count count-muted">–</span></li>
-        <li class="disabled"><span><strong>{{ t("Software Project 1") }}</strong><small>{{ t("Autumn 2026 · survey open until 20 Dec") }}</small></span><span class="count count-muted">–</span></li>
+      <p class="whoami">{{ icon("users") }} <span><strong>{{ catalogue.teacher }}</strong> · {{ t("implementations where you are the teacher") }}</span></p>
+      <p class="source-line">{{ icon("info") }} <span>{{ t("Mock catalogue: all courses are fictional.") }} <a href="#about-list">{{ t("Where does this list come from?") }}</a></span></p>
+
+      <label class="sr-only" for="course-search">{{ t("Search courses") }}</label>
+      <input type="search" id="course-search" placeholder="{{ t('Search by course name or code') }}" autocomplete="off">
+
+      <nav class="filters" aria-label="{{ t('Show') }}">
+        {% set labels = {"ready": t("Ready to analyse"), "open": t("Survey open"), "analysed": t("Analysed"), "few": t("Too few answers")} %}
+        <a href="{{ url_for('index', course=selected.code if selected) }}#workspace" class="{{ 'active' if chosen == 'all' }}">{{ t("All") }} <b>{{ catalogue.courses | length }}</b></a>
+        {% for status in statuses %}
+          <a href="{{ url_for('index', filter=status, course=selected.code if selected) }}#workspace" class="{{ 'active' if chosen == status }}">{{ labels[status] }} <b>{{ catalogue.counts[status] }}</b></a>
+        {% endfor %}
+      </nav>
+
+      <ul class="course-list" id="course-list">
+        {% for c in visible %}
+          <li data-search="{{ (c.name ~ ' ' ~ c.code ~ ' ' ~ c.group) | lower }}">
+            <a href="{{ url_for('index', course=c.code, filter=chosen if chosen != 'all' else None) }}#workspace"
+               class="{{ 'selected' if selected and c.code == selected.code }}" {% if selected and c.code == selected.code %}aria-current="true"{% endif %}>
+              <span class="course-top"><strong>{{ c.name }}</strong> <span class="status status-{{ c.status }}">{{ labels[c.status] }}</span></span>
+              <small>{{ c.code }} · {{ c.group }} · {{ c.term }}</small>
+              <small>
+                {% if c.status == "open" %}{{ t("{n} answers so far · closes {day}", n=c.responses, day=c.day) }}
+                {% elif c.status == "analysed" %}{{ t("{n} answers · analysed {day}", n=c.responses, day=c.day) }}
+                {% else %}{{ t("{n} answers · closed {day}", n=c.responses, day=c.day) }}{% endif %}
+              </small>
+            </a>
+          </li>
+        {% endfor %}
       </ul>
-      <a class="button secondary block" href="{{ url_for('index', sample=1) }}#analyze-form">{{ icon("message-square-text") }} {{ t("Load the sample feedback") }}</a>
+      <p class="muted" id="no-courses" hidden>{{ t("No courses match the search.") }}</p>
+
     </div>
   </section>
 
-  <section class="panel panel-main">
+  <div class="lens-col">
+  <section class="panel panel-main" id="lens">
     <header class="panel-head">{{ icon("target") }} Feedback Lens</header>
-    <form class="panel-body form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyze-form">
-      <label for="text">{{ t("Feedback responses") }} <span class="hint">{{ t("one per line, or separated by blank lines") }}</span></label>
-      <textarea id="text" name="text" rows="11" placeholder="{{ t('The weekly labs were the best part of the course...') }}">{{ form.text }}</textarea>
 
-      <label for="file">{{ t("…or upload a file") }} <span class="hint">{{ t(".txt or .csv export, up to 1 MB") }}</span></label>
-      <input id="file" name="file" type="file" accept=".txt,.csv">
-
-      <div class="row">
-        <div>
-          <label for="course">{{ t("Course") }} <span class="hint">{{ t("optional") }}</span></label>
-          <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="{{ t('e.g. Web Development Fundamentals, autumn 2026') }}">
-        </div>
-        <div>
-          <label for="language">{{ t("Report language") }}</label>
-          <select id="language" name="language">
-            {% for value, label in languages.items() %}
-              <option value="{{ value }}" {% if form.language == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
+    {% if selected %}
+    <div class="selected-course">
+      <div class="selected-name">
+        <small>{{ t("Selected course") }} <span class="status status-{{ selected.status }}">{{ labels[selected.status] }}</span></small>
+        <strong>{{ selected.name }}</strong>
+        <span>{{ selected.code }} · {{ selected.group }} · {{ selected.term }}</span>
       </div>
+      <dl class="course-stats">
+        <div><dt>{{ t("Students") }}</dt><dd>{{ selected.students }}</dd></div>
+        <div><dt>{{ t("Answers") }}</dt><dd>{{ selected.responses }}</dd></div>
+        <div><dt>{{ t("Response rate") }}</dt><dd>{{ selected.rate }} %</dd></div>
+      </dl>
+    </div>
 
-      <label for="names">{{ t("Names to remove") }} <span class="hint">{{ t("teachers and assistants, comma separated") }}</span></label>
-      <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="{{ t('e.g. Laura Mäkinen, Jussi') }}">
-
-      <p class="privacy-note">
-        {{ icon("shield-check") }}
-        <span>{{ t("E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced with placeholders") }}
-        <strong>{{ t("before") }}</strong> {{ t("anything is sent to the model.") }}</span>
-      </p>
-
-      <button type="submit" id="submit">{{ icon("sparkles") }} {{ t("Analyse feedback") }}</button>
-    </form>
-  </section>
-
-  <div class="side">
-    <section class="panel">
-      <header class="panel-head">{{ icon("sparkles") }} {{ t("Latest analysis") }}</header>
-      <div class="panel-body">
-        {% if latest %}
-          <p><strong>{{ t("Web Development Fundamentals") }}</strong><br><span class="muted-inline">{{ t("{responses} responses · {themes} themes · {ok}/{total} quotes verified", responses=latest.responses, themes=latest.themes, ok=latest.quotes_verified, total=latest.quotes_total) }}</span></p>
-          <a class="button block" href="{{ url_for('demo') }}">{{ t("Open the dashboard") }} {{ icon("chevron-right") }}</a>
+    {% if selected.sample %}
+      <div class="course-note tone-mint">
+        {{ icon("circle-check") }}
+        {% if selected.status == "analysed" and latest %}
+          <span>{{ t("Analysed on {day} – {themes} themes, {ok}/{total} quotes verified. The {n} answers are loaded below, so you can also run the analysis again.", day=selected.day, themes=latest.themes, ok=latest.quotes_verified, total=latest.quotes_total, n=selected.responses) }}</span>
+          <a class="button" href="{{ url_for('demo') }}">{{ t("Open the dashboard") }} {{ icon("chevron-right") }}</a>
         {% else %}
-          <p class="muted">{{ t("No saved analysis yet.") }}</p>
+          <span>{{ t("The {n} answers of this course are loaded below. This is the sample course of the demo.", n=selected.responses) }}</span>
         {% endif %}
       </div>
-    </section>
-    <section class="panel">
-      <header class="panel-head">{{ icon("info") }} {{ t("Good to know") }}</header>
-      <div class="panel-body">
-        <ul class="facts">
-          <li>{{ icon("users") }} <span>{{ t("Rare but important comments, such as accessibility or wellbeing, are shown separately so they are not lost.") }}</span></li>
-          <li>{{ icon("file-text") }} <span>{{ t("The report can be downloaded as Markdown for the course report.") }}</span></li>
-          <li>{{ icon("lock") }} <span>{{ t("You can see exactly what was sent to the model.") }}</span></li>
-        </ul>
+    {% else %}
+      <div class="course-note tone-yellow">
+        {{ icon("info") }}
+        <span>{{ t("This is a mock course: its feedback is not included in the demo. Paste your own feedback below, or pick the sample course to see the whole flow.") }}</span>
+        <a class="button secondary" href="{{ url_for('index') }}#workspace">{{ t("Pick the sample course") }}</a>
       </div>
-    </section>
+    {% endif %}
+    {% endif %}
+
+    <form class="panel-body form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyze-form">
+      <input type="hidden" name="course_code" value="{{ selected.code if selected }}">
+
+      <fieldset>
+        <legend><span class="num">1</span> {{ t("Feedback") }}</legend>
+        <div class="label-row">
+          <label for="text">{{ t("Feedback responses") }} <span class="hint">{{ t("one per line, or separated by blank lines") }}</span></label>
+          <span class="counter" id="counter" data-label="{{ t('responses') }}"></span>
+        </div>
+        <textarea id="text" name="text" rows="9" placeholder="{{ t('The weekly labs were the best part of the course...') }}">{{ form.text }}</textarea>
+        <div class="upload">
+          {{ icon("file-text") }}
+          <label for="file">{{ t("…or upload a file") }} <span class="hint">{{ t(".txt or .csv export, up to 1 MB") }}</span></label>
+          <input id="file" name="file" type="file" accept=".txt,.csv">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">2</span> {{ t("Report settings") }}</legend>
+        <div class="row">
+          <div>
+            <label for="course">{{ t("Course name in the report") }} <span class="hint">{{ t("optional") }}</span></label>
+            <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="{{ t('e.g. Web Development Fundamentals, autumn 2026') }}">
+          </div>
+          <div>
+            <label for="language">{{ t("Report language") }}</label>
+            <select id="language" name="language">
+              {% for value, label in languages.items() %}
+                <option value="{{ value }}" {% if form.language == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <label for="names">{{ t("Names to remove") }} <span class="hint">{{ t("teachers and assistants, comma separated") }}</span></label>
+        <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="{{ t('e.g. Laura Mäkinen, Jussi') }}">
+      </fieldset>
+
+      <div class="form-foot">
+        <p class="privacy-note">
+          {{ icon("shield-check") }}
+          <span>{{ t("E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced with placeholders") }}
+          <strong>{{ t("before") }}</strong> {{ t("anything is sent to the model.") }}</span>
+        </p>
+        <button type="submit" id="submit">{{ icon("sparkles") }} {{ t("Analyse feedback") }}</button>
+      </div>
+    </form>
+  </section>
+      <div class="about-list" id="about-list">
+        <h3>{{ icon("info") }} {{ t("About this list") }}</h3>
+        <dl>
+          <dt>{{ t("Where does the course data come from?") }}</dt>
+          <dd>{{ t("In this demo, from a mock file (data/courses.json): every course and number is fictional. In real use the list would come from the school's study register and the answers from the course feedback survey, so the teacher would not need to copy anything by hand.") }}</dd>
+          <dt>{{ t("Which courses are shown?") }}</dt>
+          <dd>{{ t("All your own implementations from the current and the previous term. Nothing is hidden: the status shows whether the survey is still open, ready to analyse, already analysed or has too few answers. Analysed courses stay in the list so you can reopen their dashboard, and the filter above narrows the list.") }}</dd>
+        </dl>
+      </div>
   </div>
 </div>
+
+<ul class="fact-row" aria-label="{{ t('Good to know') }}">
+  <li class="tone-pink">{{ icon("users") }} <span>{{ t("Rare but important comments, such as accessibility or wellbeing, are shown separately so they are not lost.") }}</span></li>
+  <li class="tone-yellow">{{ icon("file-text") }} <span>{{ t("The report can be downloaded as Markdown for the course report.") }}</span></li>
+  <li class="tone-mint">{{ icon("lock") }} <span>{{ t("You can see exactly what was sent to the model.") }}</span></li>
+</ul>
 
 <div class="progress-overlay" id="progress" hidden role="status" aria-live="polite">
   <div class="progress-card">
@@ -213,6 +273,32 @@
         if (!how.classList.contains("manual")) show((index + 1) % steps.length);
       });
     });
+  })();
+
+  // Catalogue search: hides rows that do not match the name, code or group.
+  document.getElementById("course-search").addEventListener("input", function () {
+    const query = this.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll("#course-list li").forEach(function (row) {
+      row.hidden = !row.dataset.search.includes(query);
+      if (!row.hidden) shown += 1;
+    });
+    document.getElementById("no-courses").hidden = shown > 0;
+  });
+
+  // Live count of responses, with the same rule the server uses:
+  // paragraphs if there are blank lines, otherwise one response per line.
+  (function () {
+    const text = document.getElementById("text");
+    const counter = document.getElementById("counter");
+    function count() {
+      const value = text.value.trim();
+      const parts = value ? value.split(/\n\s*\n/.test(value) ? /\n\s*\n/ : /\n/) : [];
+      const n = parts.filter(function (part) { return part.trim(); }).length;
+      counter.textContent = n ? n + " " + counter.dataset.label : "";
+    }
+    text.addEventListener("input", count);
+    count();
   })();
 
   // Progress view while the server works. The request is one POST, so the
