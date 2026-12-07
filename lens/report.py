@@ -16,6 +16,12 @@ def to_markdown(result: dict, meta: dict, t=_plain) -> str:
         "",
         f"## {t('Summary')}",
         "",
+        f"**{result['headline']}**",
+        "",
+        *[f"- {t(title)}: {'; '.join(result['key_points'][key])}"
+          for key, title in (("working", "Working well"), ("problems", "Main problems"), ("act_first", "Do first"))
+          if result["key_points"][key]],
+        "",
         result["summary"],
         "",
         t("Sentiment: {positive} positive, {mixed} mixed, {neutral} neutral, {negative} negative.", **s),

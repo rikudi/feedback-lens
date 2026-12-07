@@ -35,6 +35,25 @@ def _valid_ids(ids: list[int], n: int) -> tuple[list[int], int]:
     return valid, len(ids) - len([i for i in ids if 1 <= i <= n])
 
 
+def overview(analysis: dict, themes: list[dict]) -> dict:
+    """Headline and key points for the first view, at most three per list.
+
+    Analyses saved before the model wrote these get them from the structured
+    parts: what to keep, the largest critical themes and the first actions.
+    """
+    points = analysis.get("key_points") or {}
+    summary = analysis.get("summary", "")
+    critical = [t["title"] for t in themes if t.get("sentiment") in ("negative", "mixed")]
+    return {
+        "headline": analysis.get("headline") or re.split(r"(?<=[.!?])\s", summary, maxsplit=1)[0],
+        "key_points": {
+            "working": (points.get("working") or analysis.get("keep_doing", []))[:3],
+            "problems": (points.get("problems") or critical)[:3],
+            "act_first": (points.get("act_first") or [a["action"] for a in analysis.get("actions", [])])[:3],
+        },
+    }
+
+
 def verify(analysis: dict, responses: list[str]) -> dict:
     n = len(responses)
     corpus = [normalise(r) for r in responses]
@@ -72,6 +91,7 @@ def verify(analysis: dict, responses: list[str]) -> dict:
 
     return {
         **analysis,
+        **overview(analysis, themes),
         "themes": themes,
         "minority_signals": signals,
         "sentiment": sentiment,

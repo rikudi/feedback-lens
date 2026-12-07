@@ -161,11 +161,19 @@
         {% endif %}
       </div>
     {% else %}
+      {% if selected.file %}
+      <div class="course-note tone-mint">
+        {{ icon("file-text") }}
+        <span>{{ t("Test file for this course: {file} ({n} fictional answers). Download it and upload it in step 1 to try an analysis from a survey export.", file=selected.file, n=selected.responses) }}</span>
+        <a class="button" href="{{ url_for('sample_file', name=selected.file) }}" download>{{ icon("download") }} {{ t("Download the test file") }}</a>
+      </div>
+      {% else %}
       <div class="course-note tone-yellow">
         {{ icon("info") }}
         <span>{{ t("This is a mock course: its feedback is not included in the demo. Paste your own feedback below, or pick the sample course to see the whole flow.") }}</span>
         <a class="button secondary" href="{{ url_for('index') }}#workspace">{{ t("Pick the sample course") }}</a>
       </div>
+      {% endif %}
     {% endif %}
     {% endif %}
 

@@ -49,6 +49,10 @@ class InputTest(unittest.TestCase):
         content = "id;grade;Open feedback\n1;4;Great labs\n2;3;Too fast\n"
         self.assertEqual(read_csv(content), ["Great labs", "Too fast"])
 
+    def test_csv_id_column_is_not_mistaken_for_feedback(self):
+        content = "response_id;overall_grade;open_feedback\n1;4;The labs were great and I learned a lot\n2;2;Too fast in week six\n"
+        self.assertEqual(read_csv(content), ["The labs were great and I learned a lot", "Too fast in week six"])
+
     def test_too_few_responses(self):
         with self.assertRaises(InputError):
             parse_responses(text="only one")
@@ -110,8 +114,12 @@ class Workspace(unittest.TestCase):
         page = self.client.get("/?lang=en&filter=open").get_data(as_text=True)
         self.assertIn("Introduction to Databases", page)
         self.assertNotIn("Data Structures and Algorithms", page)
-        page = self.client.get("/?lang=en&course=FL00AA20-3002").get_data(as_text=True)
+        page = self.client.get("/?lang=en&course=FL00AB15-3001").get_data(as_text=True)
         self.assertIn("This is a mock course", page)
+        page = self.client.get("/?lang=en&course=FL00AA20-3002").get_data(as_text=True)
+        self.assertIn("/samples/oop_feedback.csv", page)
+        with self.client.get("/samples/oop_feedback.csv") as download:
+            self.assertEqual(download.status_code, 200)
         self.assertEqual(self.client.get("/?lang=fi&course=unknown").status_code, 200)
 
 

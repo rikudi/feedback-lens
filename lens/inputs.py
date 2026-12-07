@@ -32,17 +32,17 @@ def split_text(text: str) -> list[str]:
 
 
 def pick_text_column(header: list[str], rows: list[list[str]]) -> int:
-    lowered = [h.strip().lower() for h in header]
-    for i, name in enumerate(lowered):
-        if any(hint in name for hint in TEXT_COLUMN_HINTS):
-            return i
+    """The free-text column: longest answers on average, preferring named ones.
 
-    # Otherwise pick the column with the longest answers on average.
+    A name alone is not enough: "response_id" also contains "response".
+    """
     def avg_len(i: int) -> float:
         values = [len(r[i]) for r in rows if i < len(r)]
         return sum(values) / len(values) if values else 0
 
-    return max(range(len(header)), key=avg_len)
+    lowered = [h.strip().lower() for h in header]
+    named = [i for i, name in enumerate(lowered) if any(hint in name for hint in TEXT_COLUMN_HINTS)]
+    return max(named or range(len(header)), key=avg_len)
 
 
 def read_csv(content: str) -> list[str]:

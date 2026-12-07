@@ -221,6 +221,28 @@ FI = {
     "Analyse other feedback": "Analysoi toinen palaute",
     "Download as Markdown": "Lataa Markdown-tiedostona",
 
+    "You are here": "Olet tässä",
+    "Download the report": "Lataa raportti",
+    "themes from {n} responses": "teemaa {n} vastauksesta",
+    "Sections of the analysis": "Analyysin osiot",
+    "Overview": "Yleiskuva",
+    "Full report and checks": "Koko raportti ja tarkistukset",
+    "In one sentence": "Yhdellä lauseella",
+    "Working well": "Toimii hyvin",
+    "Main problems": "Suurimmat ongelmat",
+    "Do first": "Tee ensin",
+    "All next steps": "Kaikki toimenpiteet",
+    "These points are the short version.": "Nämä kohdat ovat lyhyt versio.",
+    "Read the full written summary": "Lue koko kirjoitettu yhteenveto",
+    "Open the themes": "Avaa teemat",
+    "Written summary": "Kirjoitettu yhteenveto",
+    "The downloaded report contains this summary, the next steps, all themes with quotes and the checks.":
+        "Ladattava raportti sisältää tämän yhteenvedon, toimenpiteet, kaikki teemat lainauksineen ja tarkistukset.",
+    "Back to the workspace": "Takaisin työpöydälle",
+    "Test file for this course: {file} ({n} fictional answers). Download it and upload it in step 1 to try an analysis from a survey export.":
+        "Testitiedosto tälle kurssille: {file} ({n} kuvitteellista vastausta). Lataa se ja lähetä kohdassa 1, niin voit kokeilla analyysia kyselyn viennistä.",
+    "Download the test file": "Lataa testitiedosto",
+
     # Markdown export
     "course": "kurssi",
     "{n} responses, analysed {date} with {model}.": "{n} vastausta, analysoitu {date} mallilla {model}.",

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import click
 from dotenv import load_dotenv
-from flask import Flask, make_response, redirect, render_template, request
+from flask import Flask, make_response, redirect, render_template, request, send_from_directory
 from markupsafe import Markup
 
 load_dotenv()
@@ -187,7 +187,7 @@ def render_index(form: dict, code: str = "", error: str = "", status: int = 200)
         if selected["sample"]:
             form.update(text=sample_text(), course=SAMPLE_COURSES[lang], names=SAMPLE_NAMES)
         else:
-            form.update(course=f"{selected['name']}, {selected['term'].lower()}")
+            form.update(course=f"{selected['name']}, {selected['term'].lower()}", names=selected.get("names", ""))
     chosen = request.args.get("filter", "all")
     if chosen not in STATUSES:
         chosen = "all"
@@ -196,6 +196,12 @@ def render_index(form: dict, code: str = "", error: str = "", status: int = 200)
         catalogue=catalogue, selected=selected, chosen=chosen, statuses=STATUSES,
         visible=[c for c in courses if chosen in ("all", c["status"])],
     ), status
+
+
+@app.get("/samples/<name>")
+def sample_file(name: str):
+    """Fictional survey exports for trying the upload."""
+    return send_from_directory(BASE / "data" / "samples", name, as_attachment=True)
 
 
 @app.get("/")

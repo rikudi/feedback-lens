@@ -3,106 +3,142 @@
 {% block content %}
 {% set c = result.checks %}
 {% set s = result.sentiment %}
+{% set k = result.key_points %}
+
+<nav class="crumbs" aria-label="{{ t('You are here') }}">
+  <a href="{{ url_for('index') }}#workspace">{{ icon("arrow-left") }} {{ t("Teacher workspace") }}</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ t("Feedback summary") }}</span>
+</nav>
 
 <section class="result-head">
-  <p class="eyebrow">
-    {{ t("Analysed {date} with {model}", date=meta.date, model=meta.model) }}
-    {% if meta.source == "cached" %}<span class="badge badge-demo">{{ t("saved analysis") }}</span>{% endif %}
-  </p>
-  <h1>{{ t("Feedback summary") }}</h1>
-  <p class="course">{{ meta.course or t("Course feedback") }}</p>
-</section>
-
-<section class="kpis" aria-label="{{ t('Key figures') }}">
-  <div class="kpi">
-    <span class="kpi-icon">{{ icon("message-square-text") }}</span>
-    <div><div class="kpi-value">{{ c.responses }}</div><div class="kpi-label">{{ t("responses analysed") }}</div></div>
+  <div class="result-title">
+    <p class="eyebrow">
+      {{ t("Feedback summary") }} · {{ t("Analysed {date} with {model}", date=meta.date, model=meta.model) }}
+      {% if meta.source == "cached" %}<span class="badge badge-demo">{{ t("saved analysis") }}</span>{% endif %}
+    </p>
+    <h1>{{ meta.course or t("Course feedback") }}</h1>
   </div>
-  <div class="kpi">
-    <span class="kpi-icon">{{ icon("list-checks") }}</span>
-    <div><div class="kpi-value">{{ result.themes | length }}</div><div class="kpi-label">{{ t("themes found") }}</div></div>
-  </div>
-  <div class="kpi">
-    <span class="kpi-icon">{{ icon("quote") }}</span>
-    <div><div class="kpi-value">{{ c.quotes_verified }}/{{ c.quotes_total }}</div><div class="kpi-label">{{ t("quotes verified word for word") }}</div></div>
-  </div>
-  <div class="kpi">
-    <span class="kpi-icon">{{ icon("shield-check") }}</span>
-    <div><div class="kpi-value">{{ redaction.total }}</div><div class="kpi-label">{{ t("personal data items removed") }}</div></div>
-  </div>
-</section>
+  <button type="button" id="download" class="secondary">{{ icon("download") }} {{ t("Download the report") }}</button>
 
-<section class="card">
-  <h2>{{ t("Summary") }}</h2>
-  <p class="summary">{{ result.summary }}</p>
-</section>
-
-<div class="charts">
-  <section class="card">
-    <h2>{{ t("Sentiment of responses") }}</h2>
-    <div class="donut-wrap">
-      <svg class="donut" viewBox="0 0 42 42" role="img"
-           aria-label="{{ t('Sentiment: {positive} positive, {mixed} mixed, {neutral} neutral, {negative} negative', **s) }}">
-        {% for seg in donut %}
-          <circle class="seg seg-{{ seg.key }}" cx="21" cy="21" r="15.915" pathLength="100"
-                  stroke-dasharray="{{ '%.2f' | format([seg.share - 0.8, 0.1] | max) }} {{ '%.2f' | format(100 - ([seg.share - 0.8, 0.1] | max)) }}"
-                  stroke-dashoffset="{{ '%.2f' | format(25 - seg.start - 0.4) }}">
-            <title>{{ seg.count }} {{ t(seg.key) }} ({{ seg.share | round(0) | int }} %)</title>
-          </circle>
-        {% endfor %}
-        <circle class="donut-outline" cx="21" cy="21" r="18.9"></circle>
-        <circle class="donut-outline" cx="21" cy="21" r="12.93"></circle>
-        <text x="21" y="21.5" class="donut-total">{{ c.classified }}</text>
-        <text x="21" y="26" class="donut-caption">{{ t("responses") }}</text>
-      </svg>
-      <ul class="legend">
-        {% for key in ["positive", "mixed", "neutral", "negative"] %}
-          <li><span class="swatch seg-{{ key }}"></span><strong>{{ s[key] }}</strong> {{ t(key) }}</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>{{ t("Responses per theme") }}</h2>
-    <ul class="bars">
-      {% for th in result.themes %}
-        <li title="{{ t('{n} of {total} responses', n=th.response_ids | length, total=c.responses) }}">
-          <span class="bar-label">{{ th.title }}</span>
-          <span class="bar-track"><span class="bar-fill" style="width: {{ (th.response_ids | length / max_theme * 100) | round(1) }}%"></span></span>
-          <span class="bar-value">{{ th.response_ids | length }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-    <p class="muted">{{ t("A response can belong to more than one theme.") }}</p>
-  </section>
-</div>
-
-<section class="card card-accent">
-  <h2>{{ icon("list-checks") }} {{ t("Next steps for the next implementation") }}</h2>
-  <ol class="actions">
-    {% for a in result.actions %}
-      <li>
-        <div class="action-title">{{ a.action }} <span class="chip">{{ t(a.effort ~ " effort") }}</span></div>
-        <p>{{ a.why }}</p>
-      </li>
-    {% endfor %}
+  {# The same three stages as the progress view, now with their results. #}
+  <ol class="done-steps" aria-label="{{ t('Key figures') }}">
+    <li class="tone-pink"><span>{{ icon("lock") }}</span><div><strong>{{ redaction.total }}</strong> {{ t("personal data items removed") }}</div></li>
+    <li class="tone-yellow"><span>{{ icon("sparkles") }}</span><div><strong>{{ result.themes | length }}</strong> {{ t("themes from {n} responses", n=c.responses) }}</div></li>
+    <li class="tone-mint"><span>{{ icon("circle-check") }}</span><div><strong>{{ c.quotes_verified }}/{{ c.quotes_total }}</strong> {{ t("quotes verified word for word") }}</div></li>
   </ol>
 </section>
 
-{% if result.minority_signals %}
-<section class="card card-pink">
-  <h2>{{ icon("triangle-alert") }} {{ t("Raised by few, still important") }}</h2>
-  <ul>
-    {% for sig in result.minority_signals %}
-      <li>{{ sig.issue }} <span class="muted-inline">({{ t("response") }} {{ sig.response_ids | join(", ") }})</span></li>
-    {% endfor %}
-  </ul>
-</section>
-{% endif %}
+<div class="tabs" role="tablist" aria-label="{{ t('Sections of the analysis') }}">
+  <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true">{{ icon("layout-dashboard") }} {{ t("Overview") }}</button>
+  <button type="button" role="tab" id="tab-actions" aria-controls="actions" aria-selected="false" tabindex="-1">{{ icon("list-checks") }} {{ t("Next steps") }} <b>{{ result.actions | length }}</b></button>
+  <button type="button" role="tab" id="tab-themes" aria-controls="themes" aria-selected="false" tabindex="-1">{{ icon("quote") }} {{ t("Themes") }} <b>{{ result.themes | length }}</b></button>
+  <button type="button" role="tab" id="tab-report" aria-controls="report" aria-selected="false" tabindex="-1">{{ icon("file-text") }} {{ t("Full report and checks") }}</button>
+</div>
 
-<section id="themes">
-  <h2 class="section-title">{{ t("Themes") }}</h2>
+{# ---------- Overview ---------- #}
+<div class="tab-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <section class="glance">
+    <p class="glance-kicker">{{ t("In one sentence") }}</p>
+    <p class="headline">{{ result.headline }}</p>
+    <div class="glance-cols">
+      <div class="glance-col tone-mint">
+        <h2>{{ icon("thumbs-up") }} {{ t("Working well") }}</h2>
+        <ul>{% for point in k.working %}<li>{{ point }}</li>{% endfor %}</ul>
+      </div>
+      <div class="glance-col tone-orange">
+        <h2>{{ icon("triangle-alert") }} {{ t("Main problems") }}</h2>
+        <ul>{% for point in k.problems %}<li>{{ point }}</li>{% endfor %}</ul>
+      </div>
+      <div class="glance-col tone-yellow">
+        <h2>{{ icon("list-checks") }} {{ t("Do first") }}</h2>
+        <ul>{% for point in k.act_first %}<li>{{ point }}</li>{% endfor %}</ul>
+        <button type="button" class="link" data-open="actions">{{ t("All next steps") }} {{ icon("chevron-right") }}</button>
+      </div>
+    </div>
+    <p class="glance-foot">
+      {{ t("These points are the short version.") }}
+      <button type="button" class="link" data-open="report">{{ t("Read the full written summary") }} {{ icon("chevron-right") }}</button>
+    </p>
+  </section>
+
+  {% if result.minority_signals %}
+  <section class="card card-pink">
+    <h2>{{ icon("triangle-alert") }} {{ t("Raised by few, still important") }}</h2>
+    <ul>
+      {% for sig in result.minority_signals %}
+        <li>{{ sig.issue }} <span class="muted-inline">({{ t("response") }} {{ sig.response_ids | join(", ") }})</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <div class="charts">
+    <section class="card">
+      <h2>{{ t("Sentiment of responses") }}</h2>
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 42 42" role="img"
+             aria-label="{{ t('Sentiment: {positive} positive, {mixed} mixed, {neutral} neutral, {negative} negative', **s) }}">
+          {% for seg in donut %}
+            <circle class="seg seg-{{ seg.key }}" cx="21" cy="21" r="15.915" pathLength="100"
+                    stroke-dasharray="{{ '%.2f' | format([seg.share - 0.8, 0.1] | max) }} {{ '%.2f' | format(100 - ([seg.share - 0.8, 0.1] | max)) }}"
+                    stroke-dashoffset="{{ '%.2f' | format(25 - seg.start - 0.4) }}">
+              <title>{{ seg.count }} {{ t(seg.key) }} ({{ seg.share | round(0) | int }} %)</title>
+            </circle>
+          {% endfor %}
+          <circle class="donut-outline" cx="21" cy="21" r="18.9"></circle>
+          <circle class="donut-outline" cx="21" cy="21" r="12.93"></circle>
+          <text x="21" y="21.5" class="donut-total">{{ c.classified }}</text>
+          <text x="21" y="26" class="donut-caption">{{ t("responses") }}</text>
+        </svg>
+        <ul class="legend">
+          {% for key in ["positive", "mixed", "neutral", "negative"] %}
+            <li><span class="swatch seg-{{ key }}"></span><strong>{{ s[key] }}</strong> {{ t(key) }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ t("Responses per theme") }}</h2>
+      <ul class="bars">
+        {% for th in result.themes %}
+          <li title="{{ t('{n} of {total} responses', n=th.response_ids | length, total=c.responses) }}">
+            <span class="bar-label">{{ th.title }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ (th.response_ids | length / max_theme * 100) | round(1) }}%"></span></span>
+            <span class="bar-value">{{ th.response_ids | length }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="muted">{{ t("A response can belong to more than one theme.") }}
+        <button type="button" class="link" data-open="themes">{{ t("Open the themes") }} {{ icon("chevron-right") }}</button></p>
+    </section>
+  </div>
+</div>
+
+{# ---------- Next steps ---------- #}
+<div class="tab-panel" id="actions" role="tabpanel" aria-labelledby="tab-actions">
+  <section class="card card-accent">
+    <h2>{{ icon("list-checks") }} {{ t("Next steps for the next implementation") }}</h2>
+    <ol class="actions">
+      {% for a in result.actions %}
+        <li>
+          <div class="action-title">{{ a.action }} <span class="chip">{{ t(a.effort ~ " effort") }}</span></div>
+          <p>{{ a.why }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% if result.keep_doing %}
+  <section class="card">
+    <h2>{{ icon("thumbs-up") }} {{ t("Keep doing") }}</h2>
+    <ul>{% for item in result.keep_doing %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+
+{# ---------- Themes ---------- #}
+<div class="tab-panel" id="themes" role="tabpanel" aria-labelledby="tab-themes">
   <div class="themes">
     {% for th in result.themes %}
       <article class="card theme">
@@ -125,48 +161,48 @@
       </article>
     {% endfor %}
   </div>
-</section>
+</div>
 
-<div class="two-col">
-  {% if result.keep_doing %}
+{# ---------- Full report and checks ---------- #}
+<div class="tab-panel" id="report" role="tabpanel" aria-labelledby="tab-report">
   <section class="card">
-    <h2>{{ icon("thumbs-up") }} {{ t("Keep doing") }}</h2>
-    <ul>{% for item in result.keep_doing %}<li>{{ item }}</li>{% endfor %}</ul>
+    <h2>{{ icon("file-text") }} {{ t("Written summary") }}</h2>
+    <p class="summary">{{ result.summary }}</p>
+    <p class="muted">{{ t("The downloaded report contains this summary, the next steps, all themes with quotes and the checks.") }}</p>
   </section>
-  {% endif %}
+
   {% if result.caveats %}
   <section class="card">
     <h2>{{ icon("info") }} {{ t("Caveats") }}</h2>
     <ul>{% for item in result.caveats %}<li>{{ item }}</li>{% endfor %}</ul>
   </section>
   {% endif %}
+
+  <section class="card card-mint checks" id="checks">
+    <h2>{{ icon("shield-check") }} {{ t("Can you trust this?") }}</h2>
+    <dl>
+      <div><dt>{{ t("Quotes found word for word") }}</dt><dd>{{ c.quotes_verified }} / {{ c.quotes_total }}</dd></div>
+      <div><dt>{{ t("Responses covered by a theme") }}</dt><dd>{{ (c.coverage * 100) | round(0) | int }} %</dd></div>
+      <div><dt>{{ t("Responses with a sentiment") }}</dt><dd>{{ c.classified }} / {{ c.responses }}</dd></div>
+      <div><dt>{{ t("Invalid response ids") }}</dt><dd>{{ c.invalid_ids }}</dd></div>
+      <div><dt>{{ t("Personal data removed") }}</dt><dd>{{ redaction.total }}</dd></div>
+    </dl>
+    <p>
+      {{ t("Removed before analysis:") }}
+      {% for key, n in redaction.counts.items() if n %}{{ t(key) }} {{ n }}{{ ", " if not loop.last }}{% else %}{{ t("nothing") }}{% endfor %}.
+      {{ t("Sentiment numbers are counted by the app from per-response labels, not taken from the model's summary.") }}
+    </p>
+    <details>
+      <summary>{{ t("Show exactly what was sent to the model") }}</summary>
+      <ol class="sent">
+        {% for text in redaction.texts %}<li>{{ text }}</li>{% endfor %}
+      </ol>
+    </details>
+  </section>
 </div>
 
-<section class="card card-mint checks" id="checks">
-  <h2>{{ icon("shield-check") }} {{ t("Can you trust this?") }}</h2>
-  <dl>
-    <div><dt>{{ t("Quotes found word for word") }}</dt><dd>{{ c.quotes_verified }} / {{ c.quotes_total }}</dd></div>
-    <div><dt>{{ t("Responses covered by a theme") }}</dt><dd>{{ (c.coverage * 100) | round(0) | int }} %</dd></div>
-    <div><dt>{{ t("Responses with a sentiment") }}</dt><dd>{{ c.classified }} / {{ c.responses }}</dd></div>
-    <div><dt>{{ t("Invalid response ids") }}</dt><dd>{{ c.invalid_ids }}</dd></div>
-    <div><dt>{{ t("Personal data removed") }}</dt><dd>{{ redaction.total }}</dd></div>
-  </dl>
-  <p>
-    {{ t("Removed before analysis:") }}
-    {% for key, n in redaction.counts.items() if n %}{{ t(key) }} {{ n }}{{ ", " if not loop.last }}{% else %}{{ t("nothing") }}{% endfor %}.
-    {{ t("Sentiment numbers are counted by the app from per-response labels, not taken from the model's summary.") }}
-  </p>
-  <details>
-    <summary>{{ t("Show exactly what was sent to the model") }}</summary>
-    <ol class="sent">
-      {% for text in redaction.texts %}<li>{{ text }}</li>{% endfor %}
-    </ol>
-  </details>
-</section>
-
 <div class="toolbar">
-  <a class="button secondary" href="{{ url_for('index') }}">{{ icon("arrow-left") }} {{ t("Analyse other feedback") }}</a>
-  <button type="button" id="download">{{ icon("download") }} {{ t("Download as Markdown") }}</button>
+  <a class="button secondary" href="{{ url_for('index') }}#workspace">{{ icon("arrow-left") }} {{ t("Back to the workspace") }}</a>
 </div>
 <textarea id="markdown" hidden>{{ markdown }}</textarea>
 
@@ -178,5 +214,39 @@
     link.click();
     URL.revokeObjectURL(url);
   });
+
+  // Tabs: one section at a time. Without JavaScript every section is shown.
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
+    function open(id, focus) {
+      tabs.forEach(function (tab) {
+        const on = tab.getAttribute("aria-controls") === id;
+        tab.setAttribute("aria-selected", on);
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+        if (on && focus) tab.focus();
+      });
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        open(tab.getAttribute("aria-controls"));
+        history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
+      });
+      tab.addEventListener("keydown", function (event) {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        open(next.getAttribute("aria-controls"), true);
+      });
+    });
+    document.querySelectorAll("[data-open]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        open(button.dataset.open);
+        document.querySelector(".tabs").scrollIntoView({ block: "start" });
+      });
+    });
+    const wanted = location.hash.slice(1);
+    open(tabs.some(function (tab) { return tab.getAttribute("aria-controls") === wanted; }) ? wanted : "overview");
+  })();
 </script>
 {% endblock %}

@@ -20,13 +20,13 @@ That causes three problems:
 
 1. **Takes the feedback** pasted as text or uploaded as a `.txt` / `.csv` export. In a CSV it finds the free-text column automatically.
 2. **Removes personal data locally, before any API call.** E-mail addresses, phone numbers, student numbers, links, @-handles and the names of course staff the teacher lists are replaced with placeholders. Name matching handles Finnish inflections (*Mäkinen → Mäkiseltä*, *Matti → Matin*).
-3. **Asks Claude for a structured analysis** that must follow a JSON schema: 3–7 concrete themes with response ids and verbatim quotes, at most five next steps with effort estimates, what to keep, *minority signals* (rare but important issues such as accessibility or wellbeing) and caveats.
+3. **Asks Claude for a structured analysis** that must follow a JSON schema: 3–7 concrete themes with response ids and verbatim quotes, at most five next steps with effort estimates, what to keep, *minority signals* (rare but important issues such as accessibility or wellbeing), caveats, and a one-sentence headline with short key points for the first view.
 4. **Checks the answer before showing it.** Every quote is matched word for word against the feedback and flagged if it isn't found. Response ids are range-checked, and the sentiment numbers are counted by the app from per-response labels instead of being taken from the model's own summary.
-5. **Shows a dashboard** the teacher can act on and download as Markdown for a course report. The page also shows exactly what was sent to the model.
+5. **Shows a dashboard** that starts with the short version: one sentence, then three short lists (*working well*, *main problems*, *do first*). The rest is one click away on tabs: all next steps, themes with quotes, and the full written report with the trust checks and exactly what was sent to the model. The whole report can be downloaded as Markdown.
 
 The start page is laid out as a **teacher workspace**: a course catalogue on the left and the Feedback Lens panel for the selected course on the right. The idea is that the tool would live as one panel on the teachers' desktop in Metropolia's OMA portal, so the layout borrows OMA's structure (top navigation, panels with coloured headers). While an analysis runs, a progress view shows the three stages (protect, analyse, verify).
 
-The **course catalogue is mock data** (`data/courses.json`, ten fictional implementations). Each course has a status: *ready to analyse*, *survey open*, *analysed* or *too few answers*. All of the teacher's implementations are listed, analysed ones included, and the list can be filtered by status and searched. Only the sample course has feedback in the demo; picking another course says so. The page itself answers the two questions a new user will have: where the course data comes from (here a mock file, in real use the study register and the feedback survey) and which courses are shown.
+The **course catalogue is mock data** (`data/courses.json`, ten fictional implementations). Each course has a status: *ready to analyse*, *survey open*, *analysed* or *too few answers*. All of the teacher's implementations are listed, analysed ones included, and the list can be filtered by status and searched. Only the sample course has feedback loaded in the demo; picking another course says so. *Object-Oriented Programming* comes with a fictional survey export (`data/samples/oop_feedback.csv`, 41 answers in Finnish and English, also as `.txt`) that can be downloaded from the page and uploaded to try the file route with a live API key. The page itself answers the two questions a new user will have: where the course data comes from (here a mock file, in real use the study register and the feedback survey) and which courses are shown.
 
 An animated **How it works** section walks a first-time user through the four steps with a small example: answers come in, personal data turns into placeholders, themes appear, a quote gets its "verified" stamp. It plays by itself, stops when you pick a step, and stays still for users who have asked their system to reduce motion.
 
@@ -38,9 +38,9 @@ The sample in `data/sample_feedback.txt` is synthetic: 36 answers in Finnish and
 
 | Input | Analysis |
 |---|---|
-| ![Teacher workspace: course catalogue and the Feedback Lens panel](docs/screenshots/input.png) | ![Themes with verified quotes](docs/screenshots/themes.png) |
+| ![Teacher workspace: course catalogue and the Feedback Lens panel](docs/screenshots/input.png) | ![Themes tab with verified quotes](docs/screenshots/themes.png) |
 
-![Trust checks and the data sent to the model](docs/screenshots/checks.png)
+![Full report tab: written summary, caveats and trust checks](docs/screenshots/checks.png)
 
 The same start page in Finnish, with the *How it works* section:
 
