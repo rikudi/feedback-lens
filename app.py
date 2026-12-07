@@ -13,11 +13,12 @@ from pathlib import Path
 
 import click
 from dotenv import load_dotenv
-from flask import Flask, render_template, request
+from flask import Flask, make_response, redirect, render_template, request
 from markupsafe import Markup
 
 load_dotenv()
 
+from lens.i18n import LANGS, translate  # noqa: E402
 from lens.analyze import MODEL, AnalysisError, analyze_feedback, has_credentials  # noqa: E402
 from lens.inputs import InputError, parse_responses, split_text  # noqa: E402
 from lens.redact import parse_names, redact_all  # noqa: E402
@@ -26,10 +27,15 @@ from lens.verify import verify  # noqa: E402
 
 BASE = Path(__file__).parent
 SAMPLE_FILE = BASE / "data" / "sample_feedback.txt"
-DEMO_FILE = BASE / "data" / "demo_result.json"
-SAMPLE_COURSE = "Web Development Fundamentals, autumn 2026 (synthetic sample)"
+# One saved sample analysis per interface language.
+DEMO_FILES = {"en": BASE / "data" / "demo_result.json", "fi": BASE / "data" / "demo_result_fi.json"}
+SAMPLE_COURSES = {
+    "en": "Web Development Fundamentals, autumn 2026 (synthetic sample)",
+    "fi": "Web-kehityksen perusteet, syksy 2026 (synteettinen esimerkki)",
+}
 SAMPLE_NAMES = "Laura Mäkinen, Jussi"
 LANGUAGES = {"English": "English", "Finnish": "Suomi"}
+REPORT_LANGUAGE = {"en": "English", "fi": "Finnish"}
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024  # 1 MB uploads
@@ -44,9 +50,23 @@ def cache_key(responses: list[str], course: str, language: str) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def load_demo() -> dict | None:
-    if DEMO_FILE.exists():
-        return json.loads(DEMO_FILE.read_text(encoding="utf-8"))
+def ui_lang() -> str:
+    """Interface language: ?lang=, then the cookie, then the browser's preference."""
+    lang = request.args.get("lang") or request.cookies.get("lang")
+    if lang in LANGS:
+        return lang
+    return request.accept_languages.best_match(LANGS) or "en"
+
+
+def t(text: str, **values) -> str:
+    return translate(ui_lang(), text, **values)
+
+
+def load_demo(lang: str = "en") -> dict | None:
+    """The saved sample analysis in the given language, or the English one."""
+    for path in (DEMO_FILES[lang], DEMO_FILES["en"]):
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
     return None
 
 
@@ -58,10 +78,10 @@ def run_pipeline(responses: list[str], names: list[str], course: str, language: 
         analysis, model = analyze_feedback(redaction.texts, course, language)
         source, created = "live", date.today().isoformat()
     else:
-        cached = load_demo()
-        if not cached or cached["input_sha256"] != key:
+        cached = next((d for d in map(load_demo, LANGS) if d and d["input_sha256"] == key), None)
+        if not cached:
             raise AnalysisError(
-                "Demo mode can only show the bundled sample analysis (in English). "
+                "Demo mode can only show the bundled sample analysis. "
                 "Add ANTHROPIC_API_KEY to .env to analyse your own feedback."
             )
         analysis, model, source, created = cached["analysis"], cached["model"], "cached", cached["created"]
@@ -97,25 +117,39 @@ def icon(name: str) -> Markup:
 
 @app.context_processor
 def inject_mode():
-    return {"live": live_mode(), "model_name": MODEL, "icon": icon}
+    lang = ui_lang()
+    back = request.full_path.rstrip("?") if request.method == "GET" else "/"
+    return {"live": live_mode(), "model_name": MODEL, "icon": icon, "t": t, "lang": lang, "langs": LANGS, "back": back}
 
 
 def empty_form() -> dict:
-    return {"text": "", "course": "", "names": "", "language": "English"}
+    return {"text": "", "course": "", "names": "", "language": REPORT_LANGUAGE[ui_lang()]}
+
+
+@app.get("/lang/<code>")
+def set_lang(code: str):
+    """Remember the interface language and return to the page the user was on."""
+    target = request.args.get("next", "/")
+    if not target.startswith("/") or target.startswith("//"):
+        target = "/"
+    response = make_response(redirect(target))
+    if code in LANGS:
+        response.set_cookie("lang", code, max_age=365 * 24 * 3600, samesite="Lax")
+    return response
 
 
 @app.get("/")
 def index():
     form = empty_form()
     if request.args.get("sample"):
-        form.update(text=sample_text(), course=SAMPLE_COURSE, names=SAMPLE_NAMES)
+        form.update(text=sample_text(), course=SAMPLE_COURSES[ui_lang()], names=SAMPLE_NAMES)
     return render_template("index.html", form=form, languages=LANGUAGES)
 
 
 @app.context_processor
 def inject_latest():
     """Figures of the saved sample analysis for the workspace's "Latest analysis" panel."""
-    cached = load_demo()
+    cached = load_demo(ui_lang())
     if not cached:
         return {"latest": None}
     redaction = redact_all(split_text(sample_text()), parse_names(SAMPLE_NAMES))
@@ -144,7 +178,7 @@ def analyze():
             responses, parse_names(form["names"]), form["course"], form["language"]
         )
     except (InputError, AnalysisError) as error:
-        return render_template("index.html", form=form, languages=LANGUAGES, error=str(error)), 400
+        return render_template("index.html", form=form, languages=LANGUAGES, error=t(str(error))), 400
 
     return render_result(result, meta, redaction)
 
@@ -152,9 +186,9 @@ def analyze():
 @app.get("/demo")
 def demo():
     """The bundled sample with its saved analysis, no API key needed."""
-    cached = load_demo()
+    cached = load_demo(ui_lang())
     if not cached:
-        error = "No saved demo analysis yet. Create one with: flask --app app make-demo"
+        error = t("No saved demo analysis yet. Create one with: flask --app app make-demo")
         return render_template("index.html", form=empty_form(), languages=LANGUAGES, error=error), 404
     redaction = redact_all(split_text(sample_text()), parse_names(SAMPLE_NAMES))
     result = verify(cached["analysis"], redaction.texts)
@@ -187,7 +221,7 @@ def donut_segments(sentiment: dict) -> list[dict]:
 def render_result(result: dict, meta: dict, redaction):
     return render_template(
         "result.html", result=result, meta=meta, redaction=redaction,
-        markdown=to_markdown(result, meta),
+        markdown=to_markdown(result, meta, t),
         donut=donut_segments(result["sentiment"]),
         max_theme=max((len(t["response_ids"]) for t in result["themes"]), default=1),
     )
@@ -201,17 +235,19 @@ def make_demo(language: str):
         raise click.ClickException("Set ANTHROPIC_API_KEY in .env first.")
     responses = split_text(sample_text())
     redaction = redact_all(responses, parse_names(SAMPLE_NAMES))
-    analysis, model = analyze_feedback(redaction.texts, SAMPLE_COURSE, language)
-    DEMO_FILE.write_text(json.dumps({
-        "input_sha256": cache_key(redaction.texts, SAMPLE_COURSE, language),
-        "course": SAMPLE_COURSE,
+    lang = next(code for code, name in REPORT_LANGUAGE.items() if name == language)
+    course, demo_file = SAMPLE_COURSES[lang], DEMO_FILES[lang]
+    analysis, model = analyze_feedback(redaction.texts, course, language)
+    demo_file.write_text(json.dumps({
+        "input_sha256": cache_key(redaction.texts, course, language),
+        "course": course,
         "language": language,
         "model": model,
         "created": date.today().isoformat(),
         "analysis": analysis,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     checks = verify(analysis, redaction.texts)["checks"]
-    click.echo(f"Saved {DEMO_FILE.name}: {len(analysis['themes'])} themes, "
+    click.echo(f"Saved {demo_file.name}: {len(analysis['themes'])} themes, "
                f"quotes verified {checks['quotes_verified']}/{checks['quotes_total']}.")
 
 

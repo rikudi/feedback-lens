@@ -1,0 +1,238 @@
+"""User interface texts in English and Finnish.
+
+The English text is the key, so templates stay readable and a missing
+translation falls back to English instead of breaking the page.
+"""
+
+import re
+
+LANGS = ("en", "fi")
+
+FI = {
+    # Navigation, header and footer
+    "Teacher workspace": "Opettajan työpöytä",
+    "How it works": "Näin se toimii",
+    "Finished analysis": "Valmis analyysi",
+    "Main": "Päävalikko",
+    "Language": "Kieli",
+    "Live · Claude API": "Live · Claude API",
+    "Analyses run with {model}": "Analyysit ajetaan mallilla {model}",
+    "Demo mode": "Demotila",
+    "No API key found: only the bundled sample can be analysed":
+        "API-avainta ei löytynyt: vain mukana tuleva esimerkki voidaan analysoida",
+    "Student prototype for the Metropolia Student coders for AI projects application.":
+        "Opiskelijan prototyyppi Metropolian Student coders for AI projects -hakemukseen.",
+    "Not an official Metropolia service. Courses and feedback shown are fictional.":
+        "Ei Metropolian virallinen palvelu. Kurssit ja palautteet ovat kuvitteellisia.",
+
+    # Start page: hero
+    "Teacher workspace · concept": "Opettajan työpöytä · konsepti",
+    "What are your students actually saying?": "Mitä opiskelijasi oikeasti sanovat?",
+    "Feedback Lens is designed as a panel on the teacher's workspace: open-ended course feedback goes in, "
+    "and themes, next steps and early warning signals come out, with personal data removed and every quote checked.":
+        "Feedback Lens on suunniteltu paneeliksi opettajan työpöydälle: sisään menee kurssin avoin palaute, "
+        "ulos tulevat teemat, toimenpiteet ja varhaiset varoitusmerkit. Henkilötiedot poistetaan ja jokainen lainaus tarkistetaan.",
+    "Try with the sample feedback": "Kokeile esimerkkipalautteella",
+    "See a finished analysis": "Katso valmis analyysi",
+
+    # Start page: how it works
+    "From raw answers to a checked dashboard in four steps.":
+        "Raakavastauksista tarkistettuun koontinäkymään neljässä vaiheessa.",
+    "Step {n} of 4": "Vaihe {n}/4",
+    "Paste the feedback": "Liitä palaute",
+    "Text, a .txt file or a .csv export from the survey tool.":
+        "Tekstinä, .txt-tiedostona tai kyselytyökalun .csv-vientinä.",
+    "Personal data is removed": "Henkilötiedot poistetaan",
+    "Names, e-mails and student numbers become placeholders on this server.":
+        "Nimet, sähköpostit ja opiskelijanumerot korvataan paikkamerkeillä tällä palvelimella.",
+    "Claude finds the themes": "Claude löytää teemat",
+    "Answers are grouped into themes, next steps and rare but important signals.":
+        "Vastaukset ryhmitellään teemoiksi, toimenpiteiksi ja harvinaisiksi mutta tärkeiksi signaaleiksi.",
+    "The app checks the answer": "Sovellus tarkistaa vastauksen",
+    "Every quote is matched word for word before you see it.":
+        "Jokainen lainaus verrataan sanatarkasti palautteeseen ennen kuin näet sen.",
+    "36 open-ended answers": "36 avointa vastausta",
+    "Weeks 3–5 went way too fast.": "Viikot 3–5 menivät aivan liian nopeasti.",
+    "answered questions in Teams really fast.": "vastasi kysymyksiin Teamsissa todella nopeasti.",
+    "My student number is": "Opiskelijanumeroni on",
+    "and my grade is still missing.": "ja arvosanani puuttuu yhä.",
+    "[NAME]": "[NIMI]",
+    "[NUMBER]": "[NUMERO]",
+    "2 items removed. Nothing has left this server yet.":
+        "2 tietoa poistettu. Mitään ei ole vielä lähtenyt tältä palvelimelta.",
+    "Themes found by Claude": "Clauden löytämät teemat",
+    "Hands-on learning": "Käytännön harjoitukset",
+    "Pace of the async JavaScript weeks": "Asynkronisen JavaScriptin viikkojen tahti",
+    "Late project rubric": "Myöhässä tullut arviointikriteeristö",
+    "Raised by one student: the recordings have no captions.":
+        "Yhden opiskelijan nosto: tallenteissa ei ole tekstitystä.",
+    # A real Finnish answer from the sample, so the "verified" example is not a translation.
+    "The rubric came out two weeks before the deadline.":
+        "Kurssi oli liian helppo alussa ja liian vaikea lopussa.",
+    "An invented quote would be flagged here, not shown as a student's words.":
+        "Keksitty lainaus merkittäisiin tässä, eikä sitä näytettäisi opiskelijan sanoina.",
+    "quotes verified": "lainausta tarkistettu",
+    "personal data items removed": "henkilötietoa poistettu",
+    "Open the finished analysis": "Avaa valmis analyysi",
+
+    # Start page: workspace panels
+    "My course implementations": "Omat toteutukseni",
+    "Fictional courses that show how the panel would list feedback waiting for you.":
+        "Kuvitteellisia kursseja, jotka näyttävät, miten paneeli listaisi sinua odottavat palautteet.",
+    "Web Development Fundamentals": "Web-kehityksen perusteet",
+    "Autumn 2026 · sample data": "Syksy 2026 · esimerkkiaineisto",
+    "Open-ended answers": "Avoimia vastauksia",
+    "Introduction to Databases": "Tietokantojen perusteet",
+    "Autumn 2026 · survey open until 18 Dec": "Syksy 2026 · kysely auki 18.12. asti",
+    "Software Project 1": "Ohjelmistoprojekti 1",
+    "Autumn 2026 · survey open until 20 Dec": "Syksy 2026 · kysely auki 20.12. asti",
+    "Load the sample feedback": "Lataa esimerkkipalaute",
+    "Feedback responses": "Palautevastaukset",
+    "one per line, or separated by blank lines": "yksi rivillään tai tyhjillä riveillä erotettuna",
+    "The weekly labs were the best part of the course...": "Viikkoharjoitukset olivat kurssin parasta antia...",
+    "…or upload a file": "…tai lataa tiedosto",
+    ".txt or .csv export, up to 1 MB": ".txt- tai .csv-vienti, enintään 1 Mt",
+    "Course": "Kurssi",
+    "optional": "valinnainen",
+    "e.g. Web Development Fundamentals, autumn 2026": "esim. Web-kehityksen perusteet, syksy 2026",
+    "Report language": "Raportin kieli",
+    "Names to remove": "Poistettavat nimet",
+    "teachers and assistants, comma separated": "opettajat ja assistentit pilkuilla erotettuna",
+    "e.g. Laura Mäkinen, Jussi": "esim. Laura Mäkinen, Jussi",
+    "E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced with placeholders":
+        "Sähköpostiosoitteet, puhelinnumerot, opiskelijanumerot, linkit, @-tunnukset ja yllä annetut nimet korvataan paikkamerkeillä",
+    "before": "ennen kuin",
+    "anything is sent to the model.": "mitään lähetetään mallille.",
+    "Analyse feedback": "Analysoi palaute",
+    "Latest analysis": "Viimeisin analyysi",
+    "{responses} responses · {themes} themes · {ok}/{total} quotes verified":
+        "{responses} vastausta · {themes} teemaa · {ok}/{total} lainausta tarkistettu",
+    "Open the dashboard": "Avaa koontinäkymä",
+    "No saved analysis yet.": "Tallennettua analyysia ei vielä ole.",
+    "Good to know": "Hyvä tietää",
+    "Rare but important comments, such as accessibility or wellbeing, are shown separately so they are not lost.":
+        "Harvinaiset mutta tärkeät kommentit, kuten saavutettavuus tai jaksaminen, näytetään erikseen, jotta ne eivät huku.",
+    "The report can be downloaded as Markdown for the course report.":
+        "Raportin voi ladata Markdown-tiedostona kurssiraporttia varten.",
+    "You can see exactly what was sent to the model.": "Näet tarkalleen, mitä mallille lähetettiin.",
+
+    # Progress view
+    "Analysing feedback": "Palautetta analysoidaan",
+    "Removing personal data": "Poistetaan henkilötiedot",
+    "Runs on this server, nothing has left yet": "Tehdään tällä palvelimella, mitään ei ole vielä lähetetty",
+    "Finding themes with Claude": "Etsitään teemat Clauden avulla",
+    "Usually 20–60 seconds": "Yleensä 20–60 sekuntia",
+    "Verifying quotes and counts": "Tarkistetaan lainaukset ja luvut",
+    "Every quote is matched against the feedback": "Jokainen lainaus verrataan palautteeseen",
+    "s elapsed. The bar is an estimate; the page opens as soon as the analysis is ready.":
+        "s kulunut. Palkki on arvio; sivu avautuu heti, kun analyysi on valmis.",
+
+    # Result page
+    "Feedback summary": "Palautteen yhteenveto",
+    "Analysed {date} with {model}": "Analysoitu {date} mallilla {model}",
+    "saved analysis": "tallennettu analyysi",
+    "Course feedback": "Kurssipalaute",
+    "Key figures": "Avainluvut",
+    "responses analysed": "vastausta analysoitu",
+    "themes found": "teemaa löydetty",
+    "quotes verified word for word": "lainausta tarkistettu sanatarkasti",
+    "Summary": "Yhteenveto",
+    "Sentiment of responses": "Vastausten sävy",
+    "Sentiment: {positive} positive, {mixed} mixed, {neutral} neutral, {negative} negative":
+        "Sävy: {positive} myönteistä, {mixed} ristiriitaista, {neutral} neutraalia, {negative} kielteistä",
+    "responses": "vastausta",
+    "positive": "myönteinen",
+    "mixed": "ristiriitainen",
+    "neutral": "neutraali",
+    "negative": "kielteinen",
+    "Responses per theme": "Vastaukset teemoittain",
+    "{n} of {total} responses": "{n} / {total} vastauksesta",
+    "A response can belong to more than one theme.": "Sama vastaus voi kuulua useaan teemaan.",
+    "Next steps for the next implementation": "Toimenpiteet seuraavalle toteutukselle",
+    "small effort": "pieni työmäärä",
+    "medium effort": "kohtalainen työmäärä",
+    "large effort": "suuri työmäärä",
+    "Raised by few, still important": "Harvan mainitsemia, silti tärkeitä",
+    "response": "vastaus",
+    "Themes": "Teemat",
+    "verified": "tarkistettu",
+    "Found word for word in the feedback": "Löytyy sanatarkasti palautteesta",
+    "not found in feedback": "ei löydy palautteesta",
+    "This quote does not appear in the feedback": "Tätä lainausta ei ole palautteessa",
+    "Keep doing": "Säilytä nämä",
+    "Caveats": "Varaukset",
+    "Can you trust this?": "Voiko tähän luottaa?",
+    "Quotes found word for word": "Lainaukset löytyvät sanatarkasti",
+    "Responses covered by a theme": "Vastauksista kuuluu johonkin teemaan",
+    "Responses with a sentiment": "Vastauksilla on sävyluokka",
+    "Invalid response ids": "Virheellisiä vastausviittauksia",
+    "Personal data removed": "Henkilötietoja poistettu",
+    "Removed before analysis:": "Poistettu ennen analyysia:",
+    "email": "sähköposti",
+    "link": "linkki",
+    "handle": "käyttäjätunnus",
+    "phone": "puhelinnumero",
+    "number": "numerotunniste",
+    "name": "nimi",
+    "nothing": "ei mitään",
+    "Sentiment numbers are counted by the app from per-response labels, not taken from the model's summary.":
+        "Sävyluvut sovellus laskee itse vastauskohtaisista luokista, eikä niitä oteta mallin yhteenvedosta.",
+    "Show exactly what was sent to the model": "Näytä tarkalleen, mitä mallille lähetettiin",
+    "Analyse other feedback": "Analysoi toinen palaute",
+    "Download as Markdown": "Lataa Markdown-tiedostona",
+
+    # Markdown export
+    "course": "kurssi",
+    "{n} responses, analysed {date} with {model}.": "{n} vastausta, analysoitu {date} mallilla {model}.",
+    "Sentiment: {positive} positive, {mixed} mixed, {neutral} neutral, {negative} negative.":
+        "Sävy: {positive} myönteistä, {mixed} ristiriitaista, {neutral} neutraalia, {negative} kielteistä.",
+    "Next steps": "Toimenpiteet",
+    "{n} responses": "{n} vastausta",
+    "not found in the feedback": "ei löydy palautteesta",
+    "Quotes verified against the feedback: {ok}/{total}. Personal data removed before analysis: {n} items.":
+        "Lainauksia tarkistettu palautetta vasten: {ok}/{total}. Henkilötietoja poistettu ennen analyysia: {n} kpl.",
+
+    # Errors
+    "No saved demo analysis yet. Create one with: flask --app app make-demo":
+        "Tallennettua demoanalyysia ei vielä ole. Luo se komennolla: flask --app app make-demo",
+    "Demo mode can only show the bundled sample analysis. Add ANTHROPIC_API_KEY to .env to analyse your own feedback.":
+        "Demotilassa voi katsoa vain mukana tulevan esimerkkianalyysin. Lisää ANTHROPIC_API_KEY .env-tiedostoon, niin voit analysoida omaa palautetta.",
+    "The CSV file needs a header row and at least one answer.":
+        "CSV-tiedostossa pitää olla otsikkorivi ja vähintään yksi vastaus.",
+    "Could not read the file. Save it as UTF-8 and try again.":
+        "Tiedostoa ei voitu lukea. Tallenna se UTF-8-muodossa ja yritä uudelleen.",
+    "The API key was rejected. Check ANTHROPIC_API_KEY in .env.":
+        "API-avain hylättiin. Tarkista ANTHROPIC_API_KEY .env-tiedostosta.",
+    "The API is rate limiting requests. Wait a minute and try again.":
+        "API rajoittaa pyyntöjä. Odota hetki ja yritä uudelleen.",
+    "Could not reach the API. Check the internet connection.":
+        "API:in ei saatu yhteyttä. Tarkista verkkoyhteys.",
+    "The model declined to analyse this feedback.": "Malli kieltäytyi analysoimasta tätä palautetta.",
+    "The answer was cut short. Try a smaller batch of feedback.":
+        "Vastaus katkesi kesken. Kokeile pienemmällä palaute-erällä.",
+    "The model returned no analysis.": "Malli ei palauttanut analyysia.",
+}
+
+# Error messages that carry a number: English pattern -> Finnish template.
+FI_PATTERNS = [
+    (re.compile(r"Add at least (\d+) feedback responses\."), "Lisää vähintään {0} palautevastausta."),
+    (re.compile(r"This demo handles at most (\d+) responses at a time\."),
+     "Tämä demo käsittelee enintään {0} vastausta kerrallaan."),
+    (re.compile(r"The feedback is longer than ([\d,]+) characters\. Split it into smaller batches\."),
+     "Palaute on pidempi kuin {0} merkkiä. Jaa se pienempiin eriin."),
+    (re.compile(r"The API returned an error \((\d+)\)\. Try again later\."),
+     "API palautti virheen ({0}). Yritä myöhemmin uudelleen."),
+]
+
+
+def translate(lang: str, text: str, **values) -> str:
+    """The text in the given language, with {placeholders} filled in."""
+    if lang == "fi":
+        if text in FI:
+            text = FI[text]
+        else:
+            for pattern, template in FI_PATTERNS:
+                match = pattern.fullmatch(text)
+                if match:
+                    return template.format(*(g.replace(",", " ") for g in match.groups()))
+    return text.format(**values) if values else text

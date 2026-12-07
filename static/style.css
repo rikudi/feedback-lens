@@ -232,7 +232,7 @@ blockquote.unverified { border-left-color: var(--orange); background: var(--pink
 }
 
 /* Workspace: three columns of panels with coloured headers, like a portal desktop */
-.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 28px; margin-bottom: 20px; }
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 28px; margin-bottom: 20px; }
 .hero h1 { font-size: 2.3rem; }
 .hero .lead { margin: 0; font-size: 1.02rem; }
 .hero-kicker { font: 600 0.85rem var(--heading); margin: 0 0 8px; color: var(--grey); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -322,3 +322,92 @@ input[type="file"] { margin-bottom: 14px; font: inherit; font-size: 0.9rem; }
 input[type="file"]::file-selector-button { font: 600 0.85rem var(--heading); padding: 7px 12px; margin-right: 10px; border: 2px solid var(--text); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; }
 input[type="file"]::file-selector-button:hover { background: var(--orange-tint); }
 .topnav { scrollbar-width: none; }
+
+/* Language switch */
+.lang-switch { display: inline-flex; border: 2px solid var(--text); border-radius: 4px; overflow: hidden; }
+.lang-switch a { padding: 3px 9px; font: 700 0.8rem var(--heading); text-decoration: none; color: var(--text); }
+.lang-switch a.active { background: var(--text); color: var(--bg); }
+.lang-switch a:not(.active):hover { background: var(--orange-tint); }
+
+.hero-actions { display: grid; gap: 10px; min-width: 250px; }
+.hero-actions .button { display: flex; justify-content: center; }
+.tone-orange { background: var(--orange-50); }
+
+/* How it works: four steps on the left, an animated example on the right */
+.how { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 20px; overflow: hidden; scroll-margin-top: 16px; }
+.how-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; background: var(--yellow); padding: 12px 20px; }
+.how-head h2 { margin: 0; font-size: 1.25rem; }
+.how-head p { margin: 0; font-size: 0.92rem; }
+.how-body { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; padding: 20px; align-items: stretch; }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.how-step {
+  position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center;
+  width: 100%; height: 100%; padding: 10px 12px 13px; text-align: left; overflow: hidden;
+  background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; cursor: pointer;
+  font: inherit; opacity: 0.7; transition: opacity 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.how-step:hover { opacity: 1; background: var(--bg); }
+.how-step.active { opacity: 1; border-color: var(--text); box-shadow: 4px 4px 0 var(--text); transform: translate(-2px, -2px); }
+.how-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: transform 0.3s; }
+.how-icon svg { width: 22px; height: 22px; }
+.how-step.active .how-icon { transform: scale(1.08); }
+.how-text { display: grid; }
+.how-text small { font: 600 0.7rem var(--heading); letter-spacing: 0.06em; text-transform: uppercase; color: var(--grey); }
+.how-text strong { font: 700 1rem var(--heading); }
+.how-text > span { font-size: 0.86rem; color: var(--grey); }
+.how-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: transparent; }
+.how-progress i { display: block; height: 100%; width: 0; background: var(--orange); }
+.how-step.active .how-progress i { animation: how-fill 6s linear forwards; }
+.how:hover .how-progress i, .how:focus-within .how-progress i { animation-play-state: paused; }
+.how.manual .how-step.active .how-progress i { animation: none; width: 100%; }
+@keyframes how-fill { from { width: 0; } to { width: 100%; } }
+
+.how-stage { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.scene { grid-area: 1 / 1; display: grid; align-content: center; gap: 10px; padding: 20px 22px; opacity: 0; visibility: hidden; transition: opacity 0.3s; }
+.scene.active { opacity: 1; visibility: visible; }
+.scene p { margin: 0; }
+.scene-label { display: flex; align-items: center; gap: 8px; font: 700 0.8rem var(--heading); letter-spacing: 0.05em; text-transform: uppercase; color: var(--grey); }
+.scene-label svg { width: 18px; height: 18px; }
+.fb { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--orange-50); border-radius: 4px; padding: 10px 14px; font-size: 0.95rem; }
+.scene-note { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 4px; font-size: 0.88rem; font-weight: 600; }
+.scene-note svg { width: 18px; height: 18px; flex: none; }
+
+/* Entrances run each time a scene becomes active. The resting state is the
+   finished state, so nothing is missing when animations are switched off. */
+.scene.active .in { animation: scene-rise 0.45s ease-out backwards; animation-delay: calc(var(--i, 0) * 0.22s + 0.15s); }
+@keyframes scene-rise { from { opacity: 0; transform: translateY(12px); } }
+
+.swap { display: inline-grid; vertical-align: bottom; }
+.swap > * { grid-area: 1 / 1; border-radius: 3px; padding: 0 4px; white-space: nowrap; }
+.swap .raw { opacity: 0; background: var(--pink-50); }
+.swap .mask { background: var(--pink); font: 700 0.85em var(--heading); justify-self: start; align-self: center; }
+.scene.active .swap .raw { animation: swap-out 1.5s ease-in backwards; }
+.scene.active .swap .mask { animation: swap-in 0.4s 1.4s cubic-bezier(0.3, 1.6, 0.6, 1) backwards; }
+@keyframes swap-out { 0% { opacity: 1; background: transparent; } 35%, 80% { opacity: 1; background: var(--pink-50); } 100% { opacity: 0; } }
+@keyframes swap-in { from { opacity: 0; transform: scale(0.6); } }
+
+.mini-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mini-bars li { display: grid; grid-template-columns: minmax(0, 1.1fr) 1fr 1.5em; gap: 10px; align-items: center; font-size: 0.9rem; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px; }
+.mini-bars b { font-family: var(--heading); text-align: right; }
+.mini-track { height: 12px; background: var(--surface); border-radius: 2px; overflow: hidden; }
+.mini-track i { display: block; height: 100%; background: var(--orange); border-radius: 0 4px 4px 0; transform-origin: left; }
+.scene.active .mini-track i { animation: bar-grow 0.8s ease-out backwards; animation-delay: calc(var(--i, 0) * 0.22s + 0.4s); }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+
+.scene blockquote { margin: 0; background: var(--bg); font-size: 1rem; }
+.scene.active .stamp { animation: stamp 0.45s 0.9s cubic-bezier(0.3, 1.8, 0.6, 1) backwards; transform-origin: left center; }
+@keyframes stamp { from { opacity: 0; transform: scale(1.8); } }
+.mini-kpis { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mini-kpis > span { padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; }
+.mini-kpis b { font: 700 1.15rem var(--heading); }
+
+@media (prefers-reduced-motion: reduce) {
+  .how-step, .how-icon, .scene { transition: none; }
+  .how-step.active .how-progress i { animation: none; width: 100%; }
+  .scene.active .in, .scene.active .swap .raw, .scene.active .swap .mask,
+  .scene.active .mini-track i, .scene.active .stamp { animation: none; }
+}
+@media (max-width: 980px) {
+  .how-body { grid-template-columns: 1fr; }
+  .hero-actions { min-width: 0; }
+}

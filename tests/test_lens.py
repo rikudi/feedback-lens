@@ -1,5 +1,10 @@
 import unittest
 
+import re
+from pathlib import Path
+
+from lens.i18n import FI, translate
+from lens.report import to_markdown
 from lens.inputs import InputError, parse_responses, read_csv, split_text
 from lens.redact import name_variants, redact_all
 from lens.verify import quote_found, verify
@@ -85,6 +90,34 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(result["checks"]["invalid_ids"], 1)
         self.assertEqual(result["checks"]["quotes_verified"], 1)
         self.assertEqual([q["verified"] for q in result["themes"][0]["quotes"]], [True, False])
+
+
+class Translations(unittest.TestCase):
+    def test_every_template_text_has_a_finnish_translation(self):
+        root = Path(__file__).parent.parent
+        sources = [p.read_text(encoding="utf-8") for p in (root / "templates").glob("*.html")]
+        sources.append((root / "lens" / "report.py").read_text(encoding="utf-8"))
+        texts = set()
+        for source in sources:
+            texts.update(re.findall(r"""\bt\(\s*"([^"]+)\"""", source))
+            texts.update(re.findall(r"""\bt\(\s*'([^']+)'""", source))
+        self.assertGreater(len(texts), 80)
+        self.assertEqual(sorted(text for text in texts if text not in FI), [])
+
+    def test_translate_fills_values_and_falls_back_to_english(self):
+        self.assertEqual(translate("fi", "{n} responses", n=3), "3 vastausta")
+        self.assertEqual(translate("en", "{n} responses", n=3), "3 responses")
+        self.assertEqual(translate("fi", "Not translated"), "Not translated")
+        self.assertEqual(translate("fi", "Add at least 3 feedback responses."), "Lisää vähintään 3 palautevastausta.")
+
+    def test_markdown_report_in_finnish(self):
+        analysis = {"summary": "S", "themes": [], "actions": [], "keep_doing": [], "minority_signals": [],
+                    "caveats": [], "response_sentiments": []}
+        result = verify(analysis, ["a", "b", "c"])
+        meta = {"course": "", "date": "2026-12-07", "model": "m", "redactions": 0}
+        text = to_markdown(result, meta, lambda s, **v: translate("fi", s, **v))
+        self.assertIn("# Palautteen yhteenveto: kurssi", text)
+        self.assertNotIn("Summary", text)
 
 
 if __name__ == "__main__":

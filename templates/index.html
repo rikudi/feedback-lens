@@ -2,18 +2,91 @@
 {% block content %}
 <section class="hero">
   <div>
-    <p class="hero-kicker">Teacher workspace · concept</p>
-    <h1>What are your students actually saying?</h1>
-    <p class="lead">
-      Feedback Lens is designed as a panel on the teacher's workspace: open-ended course feedback goes in,
-      and themes, next steps and early warning signals come out, with personal data removed and every quote checked.
-    </p>
+    <p class="hero-kicker">{{ t("Teacher workspace · concept") }}</p>
+    <h1>{{ t("What are your students actually saying?") }}</h1>
+    <p class="lead">{{ t("Feedback Lens is designed as a panel on the teacher's workspace: open-ended course feedback goes in, and themes, next steps and early warning signals come out, with personal data removed and every quote checked.") }}</p>
   </div>
-  <ul class="hero-steps" aria-label="How it works">
-    <li class="tone-pink"><span>{{ icon("lock") }}</span><strong>1. Protect</strong>Personal data is removed on this server</li>
-    <li class="tone-yellow"><span>{{ icon("sparkles") }}</span><strong>2. Analyse</strong>Claude groups answers into themes</li>
-    <li class="tone-mint"><span>{{ icon("circle-check") }}</span><strong>3. Verify</strong>Every quote is matched word for word</li>
-  </ul>
+  <div class="hero-actions">
+    <a class="button" href="{{ url_for('index', sample=1) }}#analyze-form">{{ icon("message-square-text") }} {{ t("Try with the sample feedback") }}</a>
+    <a class="button secondary" href="{{ url_for('demo') }}">{{ icon("sparkles") }} {{ t("See a finished analysis") }}</a>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <header class="how-head">
+    <h2 id="how-title">{{ t("How it works") }}</h2>
+    <p>{{ t("From raw answers to a checked dashboard in four steps.") }}</p>
+  </header>
+  <div class="how-body">
+    <ol class="how-steps">
+      {% set steps = [
+        ("message-square-text", "tone-orange", t("Paste the feedback"), t("Text, a .txt file or a .csv export from the survey tool.")),
+        ("lock", "tone-pink", t("Personal data is removed"), t("Names, e-mails and student numbers become placeholders on this server.")),
+        ("sparkles", "tone-yellow", t("Claude finds the themes"), t("Answers are grouped into themes, next steps and rare but important signals.")),
+        ("circle-check", "tone-mint", t("The app checks the answer"), t("Every quote is matched word for word before you see it.")),
+      ] %}
+      {% for name, tone, title, text in steps %}
+        <li>
+          <button type="button" class="how-step {{ 'active' if loop.first }}" data-step="{{ loop.index0 }}"
+                  aria-controls="scene-{{ loop.index0 }}" {% if loop.first %}aria-current="step"{% endif %}>
+            <span class="how-icon {{ tone }}">{{ icon(name) }}</span>
+            <span class="how-text">
+              <small>{{ t("Step {n} of 4", n=loop.index) }}</small>
+              <strong>{{ title }}</strong>
+              <span>{{ text }}</span>
+            </span>
+            <span class="how-progress" aria-hidden="true"><i></i></span>
+          </button>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <div class="how-stage">
+      {# Scene 1: raw answers arrive #}
+      <div class="scene active" id="scene-0">
+        <p class="scene-label">{{ icon("message-square-text") }} {{ t("36 open-ended answers") }}</p>
+        <p class="fb in" style="--i:0">“{{ t("Weeks 3–5 went way too fast.") }}”</p>
+        <p class="fb in" style="--i:1">“Laura Mäkinen {{ t("answered questions in Teams really fast.") }}”</p>
+        <p class="fb in" style="--i:2">“{{ t("My student number is") }} 2412345 {{ t("and my grade is still missing.") }}”</p>
+      </div>
+
+      {# Scene 2: personal data turns into placeholders #}
+      <div class="scene" id="scene-1" aria-hidden="true">
+        <p class="scene-label">{{ icon("lock") }} {{ t("Personal data is removed") }}</p>
+        <p class="fb">“{{ t("Weeks 3–5 went way too fast.") }}”</p>
+        <p class="fb">“<span class="swap"><span class="raw">Laura Mäkinen</span><span class="mask">{{ t("[NAME]") }}</span></span> {{ t("answered questions in Teams really fast.") }}”</p>
+        <p class="fb">“{{ t("My student number is") }} <span class="swap"><span class="raw">2412345</span><span class="mask">{{ t("[NUMBER]") }}</span></span> {{ t("and my grade is still missing.") }}”</p>
+        <p class="scene-note tone-pink in" style="--i:7">{{ icon("shield-check") }} {{ t("2 items removed. Nothing has left this server yet.") }}</p>
+      </div>
+
+      {# Scene 3: themes and a minority signal #}
+      <div class="scene" id="scene-2" aria-hidden="true">
+        <p class="scene-label">{{ icon("sparkles") }} {{ t("Themes found by Claude") }}</p>
+        <ul class="mini-bars">
+          <li class="in" style="--i:0"><span>{{ t("Hands-on learning") }}</span><span class="mini-track"><i style="width:100%"></i></span><b>9</b></li>
+          <li class="in" style="--i:1"><span>{{ t("Pace of the async JavaScript weeks") }}</span><span class="mini-track"><i style="width:67%"></i></span><b>6</b></li>
+          <li class="in" style="--i:2"><span>{{ t("Late project rubric") }}</span><span class="mini-track"><i style="width:56%"></i></span><b>5</b></li>
+        </ul>
+        <p class="scene-note tone-pink in" style="--i:6">{{ icon("triangle-alert") }} {{ t("Raised by one student: the recordings have no captions.") }}</p>
+      </div>
+
+      {# Scene 4: quotes are verified #}
+      <div class="scene" id="scene-3" aria-hidden="true">
+        <p class="scene-label">{{ icon("circle-check") }} {{ t("The app checks the answer") }}</p>
+        <blockquote class="verified in" style="--i:0">
+          “{{ t("The rubric came out two weeks before the deadline.") }}”
+          <span class="check stamp">{{ icon("circle-check") }} {{ t("verified") }}</span>
+        </blockquote>
+        <p class="muted in" style="--i:3">{{ t("An invented quote would be flagged here, not shown as a student's words.") }}</p>
+        <div class="mini-kpis in" style="--i:5">
+          {% if latest %}
+            <span class="tone-mint"><b>{{ latest.quotes_verified }}/{{ latest.quotes_total }}</b> {{ t("quotes verified") }}</span>
+          {% endif %}
+          <a class="button" href="{{ url_for('demo') }}">{{ t("Open the finished analysis") }} {{ icon("chevron-right") }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 {% if error %}
@@ -22,39 +95,39 @@
 
 <div class="workspace">
   <section class="panel">
-    <header class="panel-head">{{ icon("book-open") }} My course implementations</header>
+    <header class="panel-head">{{ icon("book-open") }} {{ t("My course implementations") }}</header>
     <div class="panel-body">
-      <p class="muted">Fictional courses that show how the panel would list feedback waiting for you.</p>
+      <p class="muted">{{ t("Fictional courses that show how the panel would list feedback waiting for you.") }}</p>
       <ul class="course-list">
         <li>
-          <a href="{{ url_for('index', sample=1) }}">
-            <span><strong>Web Development Fundamentals</strong><small>Autumn 2026 · sample data</small></span>
-            <span class="count" title="Open-ended answers">{{ latest.responses if latest else 36 }}</span>
+          <a href="{{ url_for('index', sample=1) }}#analyze-form">
+            <span><strong>{{ t("Web Development Fundamentals") }}</strong><small>{{ t("Autumn 2026 · sample data") }}</small></span>
+            <span class="count" title="{{ t('Open-ended answers') }}">{{ latest.responses if latest else 36 }}</span>
           </a>
         </li>
-        <li class="disabled"><span><strong>Introduction to Databases</strong><small>Autumn 2026 · survey open until 18 Dec</small></span><span class="count count-muted">–</span></li>
-        <li class="disabled"><span><strong>Software Project 1</strong><small>Autumn 2026 · survey open until 20 Dec</small></span><span class="count count-muted">–</span></li>
+        <li class="disabled"><span><strong>{{ t("Introduction to Databases") }}</strong><small>{{ t("Autumn 2026 · survey open until 18 Dec") }}</small></span><span class="count count-muted">–</span></li>
+        <li class="disabled"><span><strong>{{ t("Software Project 1") }}</strong><small>{{ t("Autumn 2026 · survey open until 20 Dec") }}</small></span><span class="count count-muted">–</span></li>
       </ul>
-      <a class="button secondary block" href="{{ url_for('index', sample=1) }}">{{ icon("message-square-text") }} Load the sample feedback</a>
+      <a class="button secondary block" href="{{ url_for('index', sample=1) }}#analyze-form">{{ icon("message-square-text") }} {{ t("Load the sample feedback") }}</a>
     </div>
   </section>
 
   <section class="panel panel-main">
     <header class="panel-head">{{ icon("target") }} Feedback Lens</header>
     <form class="panel-body form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyze-form">
-      <label for="text">Feedback responses <span class="hint">one per line, or separated by blank lines</span></label>
-      <textarea id="text" name="text" rows="11" placeholder="The weekly labs were the best part of the course...">{{ form.text }}</textarea>
+      <label for="text">{{ t("Feedback responses") }} <span class="hint">{{ t("one per line, or separated by blank lines") }}</span></label>
+      <textarea id="text" name="text" rows="11" placeholder="{{ t('The weekly labs were the best part of the course...') }}">{{ form.text }}</textarea>
 
-      <label for="file">…or upload a file <span class="hint">.txt or .csv export, up to 1 MB</span></label>
+      <label for="file">{{ t("…or upload a file") }} <span class="hint">{{ t(".txt or .csv export, up to 1 MB") }}</span></label>
       <input id="file" name="file" type="file" accept=".txt,.csv">
 
       <div class="row">
         <div>
-          <label for="course">Course <span class="hint">optional</span></label>
-          <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="e.g. Web Development Fundamentals, autumn 2026">
+          <label for="course">{{ t("Course") }} <span class="hint">{{ t("optional") }}</span></label>
+          <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="{{ t('e.g. Web Development Fundamentals, autumn 2026') }}">
         </div>
         <div>
-          <label for="language">Report language</label>
+          <label for="language">{{ t("Report language") }}</label>
           <select id="language" name="language">
             {% for value, label in languages.items() %}
               <option value="{{ value }}" {% if form.language == value %}selected{% endif %}>{{ label }}</option>
@@ -63,38 +136,38 @@
         </div>
       </div>
 
-      <label for="names">Names to remove <span class="hint">teachers and assistants, comma separated</span></label>
-      <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="e.g. Laura Mäkinen, Jussi">
+      <label for="names">{{ t("Names to remove") }} <span class="hint">{{ t("teachers and assistants, comma separated") }}</span></label>
+      <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="{{ t('e.g. Laura Mäkinen, Jussi') }}">
 
       <p class="privacy-note">
         {{ icon("shield-check") }}
-        <span>E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced
-        with placeholders <strong>before</strong> anything is sent to the model.</span>
+        <span>{{ t("E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced with placeholders") }}
+        <strong>{{ t("before") }}</strong> {{ t("anything is sent to the model.") }}</span>
       </p>
 
-      <button type="submit" id="submit">{{ icon("sparkles") }} Analyse feedback</button>
+      <button type="submit" id="submit">{{ icon("sparkles") }} {{ t("Analyse feedback") }}</button>
     </form>
   </section>
 
   <div class="side">
     <section class="panel">
-      <header class="panel-head">{{ icon("sparkles") }} Latest analysis</header>
+      <header class="panel-head">{{ icon("sparkles") }} {{ t("Latest analysis") }}</header>
       <div class="panel-body">
         {% if latest %}
-          <p><strong>Web Development Fundamentals</strong><br><span class="muted-inline">{{ latest.responses }} responses · {{ latest.themes }} themes · {{ latest.quotes_verified }}/{{ latest.quotes_total }} quotes verified</span></p>
-          <a class="button block" href="{{ url_for('demo') }}">Open the dashboard {{ icon("chevron-right") }}</a>
+          <p><strong>{{ t("Web Development Fundamentals") }}</strong><br><span class="muted-inline">{{ t("{responses} responses · {themes} themes · {ok}/{total} quotes verified", responses=latest.responses, themes=latest.themes, ok=latest.quotes_verified, total=latest.quotes_total) }}</span></p>
+          <a class="button block" href="{{ url_for('demo') }}">{{ t("Open the dashboard") }} {{ icon("chevron-right") }}</a>
         {% else %}
-          <p class="muted">No saved analysis yet.</p>
+          <p class="muted">{{ t("No saved analysis yet.") }}</p>
         {% endif %}
       </div>
     </section>
     <section class="panel">
-      <header class="panel-head">{{ icon("info") }} Good to know</header>
+      <header class="panel-head">{{ icon("info") }} {{ t("Good to know") }}</header>
       <div class="panel-body">
         <ul class="facts">
-          <li>{{ icon("users") }} <span>Rare but important comments, such as accessibility or wellbeing, are shown separately so they are not lost.</span></li>
-          <li>{{ icon("file-text") }} <span>The report can be downloaded as Markdown for the course report.</span></li>
-          <li>{{ icon("lock") }} <span>You can see exactly what was sent to the model.</span></li>
+          <li>{{ icon("users") }} <span>{{ t("Rare but important comments, such as accessibility or wellbeing, are shown separately so they are not lost.") }}</span></li>
+          <li>{{ icon("file-text") }} <span>{{ t("The report can be downloaded as Markdown for the course report.") }}</span></li>
+          <li>{{ icon("lock") }} <span>{{ t("You can see exactly what was sent to the model.") }}</span></li>
         </ul>
       </div>
     </section>
@@ -103,18 +176,45 @@
 
 <div class="progress-overlay" id="progress" hidden role="status" aria-live="polite">
   <div class="progress-card">
-    <h2>Analysing feedback</h2>
+    <h2>{{ t("Analysing feedback") }}</h2>
     <ol class="progress-steps">
-      <li id="step-1"><span class="step-icon">{{ icon("lock") }}</span><div><strong>Removing personal data</strong><small>Runs on this server, nothing has left yet</small></div></li>
-      <li id="step-2"><span class="step-icon">{{ icon("sparkles") }}</span><div><strong>Finding themes with Claude</strong><small>Usually 20–60 seconds</small></div></li>
-      <li id="step-3"><span class="step-icon">{{ icon("circle-check") }}</span><div><strong>Verifying quotes and counts</strong><small>Every quote is matched against the feedback</small></div></li>
+      <li id="step-1"><span class="step-icon">{{ icon("lock") }}</span><div><strong>{{ t("Removing personal data") }}</strong><small>{{ t("Runs on this server, nothing has left yet") }}</small></div></li>
+      <li id="step-2"><span class="step-icon">{{ icon("sparkles") }}</span><div><strong>{{ t("Finding themes with Claude") }}</strong><small>{{ t("Usually 20–60 seconds") }}</small></div></li>
+      <li id="step-3"><span class="step-icon">{{ icon("circle-check") }}</span><div><strong>{{ t("Verifying quotes and counts") }}</strong><small>{{ t("Every quote is matched against the feedback") }}</small></div></li>
     </ol>
     <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
-    <p class="muted"><span id="elapsed">0</span> s elapsed. The bar is an estimate; the page opens as soon as the analysis is ready.</p>
+    <p class="muted"><span id="elapsed">0</span> {{ t("s elapsed. The bar is an estimate; the page opens as soon as the analysis is ready.") }}</p>
   </div>
 </div>
 
 <script>
+  // "How it works": the active step's progress line is a CSS animation; when
+  // it ends, the next step opens. Choosing a step yourself stops the autoplay.
+  (function () {
+    const how = document.getElementById("how");
+    const steps = Array.from(how.querySelectorAll(".how-step"));
+    const scenes = Array.from(how.querySelectorAll(".scene"));
+    function show(index) {
+      steps.forEach(function (step, i) {
+        step.classList.toggle("active", i === index);
+        if (i === index) step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
+      });
+      scenes.forEach(function (scene, i) {
+        scene.setAttribute("aria-hidden", i !== index);
+        scene.classList.toggle("active", i === index);
+      });
+    }
+    steps.forEach(function (step, index) {
+      step.addEventListener("click", function () {
+        how.classList.add("manual");
+        show(index);
+      });
+      step.querySelector(".how-progress i").addEventListener("animationend", function () {
+        if (!how.classList.contains("manual")) show((index + 1) % steps.length);
+      });
+    });
+  })();
+
   // Progress view while the server works. The request is one POST, so the
   // steps are timed estimates of what the server is doing, not live events.
   document.getElementById("analyze-form").addEventListener("submit", function () {
