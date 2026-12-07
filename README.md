@@ -26,6 +26,10 @@ That causes three problems:
 
 The start page is laid out as a **teacher workspace**: a course catalogue on the left and the Feedback Lens panel for the selected course on the right. The idea is that the tool would live as one panel on the teachers' desktop in Metropolia's OMA portal, so the layout borrows OMA's structure (top navigation, panels with coloured headers). While an analysis runs, a progress view shows the three stages (protect, analyse, verify).
 
+Feedback goes in either as pasted text or as a file. Choosing a file replaces the picker with a prompt to start the analysis from that file (or to remove it and paste text instead), so it is always clear which input will be used.
+
+An **About the demo** page (`/about`) explains in plain language the problem, the goal, the pipeline, the technologies, the design guidelines followed and what in the demo is real and what is mock.
+
 The **course catalogue is mock data** (`data/courses.json`, ten fictional implementations). Each course has a status: *ready to analyse*, *survey open*, *analysed* or *too few answers*. All of the teacher's implementations are listed, analysed ones included, and the list can be filtered by status and searched. Only the sample course has feedback loaded in the demo; picking another course says so. *Object-Oriented Programming* comes with a fictional survey export (`data/samples/oop_feedback.csv`, 41 answers in Finnish and English, also as `.txt`) that can be downloaded from the page and uploaded to try the file route with a live API key. The page itself answers the two questions a new user will have: where the course data comes from (here a mock file, in real use the study register and the feedback survey) and which courses are shown.
 
 An animated **How it works** section walks a first-time user through the four steps with a small example: answers come in, personal data turns into placeholders, themes appear, a quote gets its "verified" stamp. It plays by itself, stops when you pick a step, and stays still for users who have asked their system to reduce motion.

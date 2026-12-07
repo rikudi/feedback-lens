@@ -198,6 +198,12 @@ def render_index(form: dict, code: str = "", error: str = "", status: int = 200)
     ), status
 
 
+@app.get("/about")
+def about():
+    """Plain-language page on why the demo exists and what it is made of."""
+    return render_template("about.html")
+
+
 @app.get("/samples/<name>")
 def sample_file(name: str):
     """Fictional survey exports for trying the upload."""

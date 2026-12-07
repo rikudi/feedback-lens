@@ -122,6 +122,10 @@ class Workspace(unittest.TestCase):
             self.assertEqual(download.status_code, 200)
         self.assertEqual(self.client.get("/?lang=fi&course=unknown").status_code, 200)
 
+    def test_about_page_in_both_languages(self):
+        self.assertIn("How this was built", self.client.get("/about?lang=en").get_data(as_text=True))
+        self.assertIn("Miten tämä rakennettiin", self.client.get("/about?lang=fi").get_data(as_text=True))
+
 
 class Translations(unittest.TestCase):
     def test_every_template_text_has_a_finnish_translation(self):

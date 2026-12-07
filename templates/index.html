@@ -182,15 +182,40 @@
 
       <fieldset>
         <legend><span class="num">1</span> {{ t("Feedback") }}</legend>
-        <div class="label-row">
-          <label for="text">{{ t("Feedback responses") }} <span class="hint">{{ t("one per line, or separated by blank lines") }}</span></label>
-          <span class="counter" id="counter" data-label="{{ t('responses') }}"></span>
+        <div class="mode" role="group" aria-label="{{ t('How do you want to add the feedback?') }}">
+          <button type="button" class="mode-btn" data-mode="text">{{ icon("message-square-text") }} {{ t("Paste text") }}</button>
+          <button type="button" class="mode-btn" data-mode="file">{{ icon("file-text") }} {{ t("Upload a file") }}</button>
         </div>
-        <textarea id="text" name="text" rows="9" placeholder="{{ t('The weekly labs were the best part of the course...') }}">{{ form.text }}</textarea>
-        <div class="upload">
-          {{ icon("file-text") }}
-          <label for="file">{{ t("…or upload a file") }} <span class="hint">{{ t(".txt or .csv export, up to 1 MB") }}</span></label>
-          <input id="file" name="file" type="file" accept=".txt,.csv">
+
+        <div id="mode-text">
+          <div class="label-row">
+            <label for="text">{{ t("Feedback responses") }} <span class="hint">{{ t("one per line, or separated by blank lines") }}</span></label>
+            <span class="counter" id="counter" data-label="{{ t('responses') }}"></span>
+          </div>
+          <textarea id="text" name="text" rows="9" placeholder="{{ t('Paste the answers here.') }}">{{ form.text }}</textarea>
+        </div>
+
+        <div id="mode-file" data-default="{{ 'file' if selected and selected.file and not form.text else 'text' }}">
+          <div class="upload" id="file-pick">
+            {{ icon("file-text") }}
+            <label for="file">{{ t("Choose a file") }} <span class="hint">{{ t(".txt or .csv export, up to 1 MB") }}</span></label>
+            <input id="file" name="file" type="file" accept=".txt,.csv">
+          </div>
+          <div class="file-ready" id="file-ready" hidden aria-live="polite">
+            <div class="file-ready-head">
+              {{ icon("circle-check") }}
+              <div>
+                <strong id="file-name"></strong>
+                <span id="file-info" data-rows="{{ t('about {n} answers') }}" data-lines="{{ t('{n} answers') }}"></span>
+              </div>
+            </div>
+            <p><strong>{{ t("The file is ready. Start the analysis from this file?") }}</strong>
+              {{ t("The report settings in step 2 are used as they are now.") }}</p>
+            <div class="file-actions">
+              <button type="submit" class="go">{{ icon("sparkles") }} {{ t("Analyse this file") }}</button>
+              <button type="button" class="secondary" id="file-clear">{{ t("Remove the file and paste text instead") }}</button>
+            </div>
+          </div>
         </div>
       </fieldset>
 
@@ -199,7 +224,7 @@
         <div class="row">
           <div>
             <label for="course">{{ t("Course name in the report") }} <span class="hint">{{ t("optional") }}</span></label>
-            <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="{{ t('e.g. Web Development Fundamentals, autumn 2026') }}">
+            <input id="course" name="course" type="text" value="{{ form.course }}" placeholder="{{ t('Shown as the title of the report') }}">
           </div>
           <div>
             <label for="language">{{ t("Report language") }}</label>
@@ -211,7 +236,7 @@
           </div>
         </div>
         <label for="names">{{ t("Names to remove") }} <span class="hint">{{ t("teachers and assistants, comma separated") }}</span></label>
-        <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="{{ t('e.g. Laura Mäkinen, Jussi') }}">
+        <input id="names" name="names" type="text" value="{{ form.names }}" placeholder="{{ t('Leave empty if there are no names to remove') }}">
       </fieldset>
 
       <div class="form-foot">
@@ -220,7 +245,7 @@
           <span>{{ t("E-mail addresses, phone numbers, student numbers, links, @-handles and the names above are replaced with placeholders") }}
           <strong>{{ t("before") }}</strong> {{ t("anything is sent to the model.") }}</span>
         </p>
-        <button type="submit" id="submit">{{ icon("sparkles") }} {{ t("Analyse feedback") }}</button>
+        <button type="submit" id="submit" class="go">{{ icon("sparkles") }} {{ t("Analyse feedback") }}</button>
       </div>
     </form>
   </section>
@@ -293,6 +318,45 @@
     });
     document.getElementById("no-courses").hidden = shown > 0;
   });
+
+  // Step 1 has two ways in: pasted text or a file. Only one is sent. Choosing a
+  // file replaces the picker with a prompt to start the analysis from it.
+  (function () {
+    const text = document.getElementById("text");
+    const file = document.getElementById("file");
+    const info = document.getElementById("file-info");
+    function setMode(mode) {
+      document.getElementById("mode-text").hidden = mode !== "text";
+      document.getElementById("mode-file").hidden = mode !== "file";
+      text.disabled = mode !== "text";
+      document.querySelectorAll(".mode-btn").forEach(function (button) {
+        button.classList.toggle("active", button.dataset.mode === mode);
+        button.setAttribute("aria-pressed", button.dataset.mode === mode);
+      });
+      if (mode === "text") { file.value = ""; showFile(); }
+    }
+    function showFile() {
+      const chosen = file.files[0];
+      document.getElementById("file-pick").hidden = Boolean(chosen);
+      document.getElementById("file-ready").hidden = !chosen;
+      if (!chosen) return;
+      document.getElementById("file-name").textContent = chosen.name;
+      info.textContent = Math.max(1, Math.round(chosen.size / 1024)) + " kB";
+      // Count the answers in the browser: lines of a text file, rows of a CSV without its header.
+      chosen.text().then(function (content) {
+        const lines = content.split(/\r?\n/).filter(function (line) { return line.trim(); }).length;
+        const csv = /\.csv$/i.test(chosen.name);
+        const label = csv ? info.dataset.rows : info.dataset.lines;
+        info.textContent += " · " + label.replace("{n}", csv ? Math.max(0, lines - 1) : lines);
+      });
+    }
+    document.querySelectorAll(".mode-btn").forEach(function (button) {
+      button.addEventListener("click", function () { setMode(button.dataset.mode); });
+    });
+    file.addEventListener("change", showFile);
+    document.getElementById("file-clear").addEventListener("click", function () { setMode("text"); text.focus(); });
+    setMode(document.getElementById("mode-file").dataset.default);
+  })();
 
   // Live count of responses, with the same rule the server uses:
   // paragraphs if there are blank lines, otherwise one response per line.

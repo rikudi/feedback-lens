@@ -17,6 +17,7 @@
         <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">{{ icon("layout-dashboard") }} {{ t("Teacher workspace") }}</a>
         <a href="{{ url_for('index') }}#how">{{ icon("info") }} {{ t("How it works") }}</a>
         <a href="{{ url_for('demo') }}" class="{{ 'active' if request.endpoint == 'demo' }}">{{ icon("sparkles") }} {{ t("Finished analysis") }}</a>
+        <a href="{{ url_for('about') }}" class="{{ 'active' if request.endpoint == 'about' }}">{{ icon("book-open") }} {{ t("About the demo") }}</a>
       </nav>
       <div class="lang-switch" role="group" aria-label="{{ t('Language') }}">
         {% for code in langs %}

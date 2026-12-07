@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ t("How this was built") }} · Feedback Lens{% endblock %}
+{% block content %}
+<section class="hero about-hero">
+  <div>
+    <p class="hero-kicker">{{ t("About the demo") }}</p>
+    <h1>{{ t("How this was built") }}</h1>
+    <p class="lead">{{ t("Feedback Lens is a small web app that reads open-ended course feedback for the teacher. This page explains in plain language why it exists, how it works and what it is made of.") }}</p>
+  </div>
+</section>
+
+<div class="about-three">
+  <section class="about-card tone-orange">
+    <h2>{{ icon("triangle-alert") }} {{ t("The problem") }}</h2>
+    <p>{{ t("Open-ended answers are the most useful part of a course feedback survey, and the part that gets skimmed. Reading and grouping hundreds of answers properly takes hours.") }}</p>
+  </section>
+  <section class="about-card tone-yellow">
+    <h2>{{ icon("target") }} {{ t("The goal") }}</h2>
+    <p>{{ t("Turn the answers into themes, next steps and warning signals in about a minute, so the teacher's time goes to improving the course, not to sorting text.") }}</p>
+  </section>
+  <section class="about-card tone-mint">
+    <h2>{{ icon("shield-check") }} {{ t("The promise") }}</h2>
+    <p>{{ t("No personal data is sent to the AI service, and no quote is shown as a student's words unless it is found word for word in the feedback.") }}</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>{{ icon("list-checks") }} {{ t("What happens to the feedback") }}</h2>
+  <ol class="flow">
+    <li><span class="num">1</span><strong>{{ t("Read") }}</strong><p>{{ t("Pasted text or a .txt / .csv file is split into separate answers.") }}</p><code>lens/inputs.py</code></li>
+    <li><span class="num">2</span><strong>{{ t("Protect") }}</strong><p>{{ t("Names, e-mails, phone and student numbers and links are replaced with placeholders on this server.") }}</p><code>lens/redact.py</code></li>
+    <li><span class="num">3</span><strong>{{ t("Analyse") }}</strong><p>{{ t("Claude groups the cleaned answers into themes and must reply in a fixed data structure.") }}</p><code>lens/analyze.py</code></li>
+    <li><span class="num">4</span><strong>{{ t("Verify") }}</strong><p>{{ t("The app checks every quote against the feedback and counts the numbers itself.") }}</p><code>lens/verify.py</code></li>
+    <li><span class="num">5</span><strong>{{ t("Show") }}</strong><p>{{ t("Key points first, details on tabs, and the whole report as a download.") }}</p><code>templates/</code></li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>{{ icon("layout-dashboard") }} {{ t("Technologies") }}</h2>
+  <ul class="tech">
+    <li><strong>Python · Flask</strong><span>{{ t("The web server: receives the feedback, runs the steps above and builds the pages.") }}</span></li>
+    <li><strong>Jinja</strong><span>{{ t("Page templates. The HTML is built on the server, so there is no front-end framework to install or build.") }}</span></li>
+    <li><strong>Claude API · {{ model_name }}</strong><span>{{ t("The language model that reads and groups the answers. Structured outputs force its reply into a fixed JSON form.") }}</span></li>
+    <li><strong>CSS · JavaScript</strong><span>{{ t("Hand-written styles and a few small scripts. No UI framework and no chart library: the charts are SVG and CSS drawn by the server.") }}</span></li>
+    <li><strong>Lucide</strong><span>{{ t("The only UI library used: open-source icons (ISC licence), bundled with the app.") }}</span></li>
+    <li><strong>Space Grotesk · Inter</strong><span>{{ t("Open fonts, bundled locally so that no visitor data goes to a font service.") }}</span></li>
+    <li><strong>unittest</strong><span>{{ t("Automatic tests for data removal, file reading, verification, the catalogue and the translations.") }}</span></li>
+    <li><strong>English · Suomi</strong><span>{{ t("Two interface languages from one plain dictionary, without a translation library.") }}</span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>{{ icon("book-open") }} {{ t("Design: Metropolia's public brand guidelines") }}</h2>
+  <ul class="swatches" aria-label="{{ t('Brand colours used') }}">
+    {% for name, hex in [("Metropolia Orange", "#FF5000"), ("Dark Grey", "#363E3C"), ("Yellow", "#FFF000"), ("Pink", "#E384C4"), ("Mint", "#8CEBA5"), ("Concrete", "#BABBBD")] %}
+      <li><span style="background: {{ hex }}"></span><strong>{{ name }}</strong><code>{{ hex }}</code></li>
+    {% endfor %}
+  </ul>
+  <ul>
+    <li>{{ t("Colours and the style of the charts follow Metropolia's public visual guidelines.") }}
+      <a href="https://www.metropolia.fi/en/metropolias-brand-and-visual-guidelines/visual-guidelines" rel="noopener">{{ t("Open the guidelines") }}</a></li>
+    <li>{{ t("Metropolia's own typeface is licensed, so the app uses the free alternatives: Space Grotesk for headings and Inter for text.") }}</li>
+    <li>{{ t("The Metropolia logo and the M element are deliberately not used: this is a student prototype, not an official service.") }}</li>
+    <li>{{ t("The layout borrows the structure of the OMA portal (top navigation, panels with coloured headers), because the tool is imagined as one panel on the teacher's desktop.") }}</li>
+  </ul>
+</section>
+
+<div class="two-col">
+  <section class="card card-mint">
+    <h2>{{ icon("circle-check") }} {{ t("What is real") }}</h2>
+    <ul>
+      <li>{{ t("Removal of personal data, the analysis with Claude and the verification of quotes all run for real.") }}</li>
+      <li>{{ t("The saved sample analyses were produced by the app with real API calls.") }}</li>
+      <li>{{ t("With an API key you can analyse your own text or file.") }}</li>
+    </ul>
+  </section>
+  <section class="card card-pink">
+    <h2>{{ icon("info") }} {{ t("What is mock") }}</h2>
+    <ul>
+      <li>{{ t("The course catalogue, the teacher and all figures in it are fictional.") }}</li>
+      <li>{{ t("The feedback texts are synthetic, written for the demo.") }}</li>
+      <li>{{ t("Nothing is connected to Metropolia's systems.") }}</li>
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <h2>{{ icon("users") }} {{ t("Who made it and how") }}</h2>
+  <p class="summary">{{ t("Made by Riku Kaartoaho in December 2026 as the coding assignment for Metropolia's Student coders for AI projects position. It was built with Claude Code, an AI coding agent: the author chose the problem and what the tool must guarantee, the agent wrote most of the code, and the author reviewed and tested the result.") }}</p>
+  <p><a class="button secondary" href="https://github.com/rikudi/feedback-lens" rel="noopener">{{ icon("file-text") }} {{ t("Source code on GitHub") }}</a></p>
+</section>
+
+<div class="toolbar">
+  <a class="button" href="{{ url_for('index') }}#workspace">{{ t("Try the demo") }} {{ icon("chevron-right") }}</a>
+</div>
+{% endblock %}
