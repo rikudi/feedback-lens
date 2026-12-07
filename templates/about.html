@@ -40,7 +40,8 @@
   <ul class="tech">
     <li><strong>Python · Flask</strong><span>{{ t("The web server: receives the feedback, runs the steps above and builds the pages.") }}</span></li>
     <li><strong>Jinja</strong><span>{{ t("Page templates. The HTML is built on the server, so there is no front-end framework to install or build.") }}</span></li>
-    <li><strong>Claude API · {{ model_name }}</strong><span>{{ t("The language model that reads and groups the answers. Structured outputs force its reply into a fixed JSON form.") }}</span></li>
+    <li><strong>Claude API · {{ model_name }}</strong><span>{{ t("The language model that reads and groups the answers. Structured outputs force its reply into a fixed JSON form.") }}
+      {{ t("Claude is used only for this demo: one file talks to the model, so another model can be plugged in without changing the rest.") }}</span></li>
     <li><strong>CSS · JavaScript</strong><span>{{ t("Hand-written styles and a few small scripts. No UI framework and no chart library: the charts are SVG and CSS drawn by the server.") }}</span></li>
     <li><strong>Lucide</strong><span>{{ t("The only UI library used: open-source icons (ISC licence), bundled with the app.") }}</span></li>
     <li><strong>Space Grotesk · Inter</strong><span>{{ t("Open fonts, bundled locally so that no visitor data goes to a font service.") }}</span></li>
@@ -72,6 +73,7 @@
       <li>{{ t("Removal of personal data, the analysis with Claude and the verification of quotes all run for real.") }}</li>
       <li>{{ t("The saved sample analyses were produced by the app with real API calls.") }}</li>
       <li>{{ t("With an API key you can analyse your own text or file.") }}</li>
+      <li>{{ t("The same input is never analysed twice, and new analyses are limited per visitor and per day to keep costs fixed.") }}</li>
     </ul>
   </section>
   <section class="card card-pink">

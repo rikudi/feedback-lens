@@ -122,6 +122,32 @@ class Workspace(unittest.TestCase):
             self.assertEqual(download.status_code, 200)
         self.assertEqual(self.client.get("/?lang=fi&course=unknown").status_code, 200)
 
+    def test_saved_analysis_is_served_without_an_api_call(self):
+        # The sample is answered from the saved file even when the key is missing.
+        import json
+        data = {"text": self.app.sample_text(), "course": self.app.SAMPLE_COURSES["en"],
+                "names": self.app.SAMPLE_NAMES, "language": "English"}
+        stream = self.client.post("/analyze", data=data, headers={"Accept": "application/x-ndjson"})
+        events = [json.loads(line) for line in stream.get_data(as_text=True).splitlines()]
+        self.assertEqual([e["stage"] for e in events], ["protected", "saved", "verifying", "done"])
+        self.assertEqual(events[0]["responses"], 36)
+        self.assertIn("In one sentence", events[-1]["html"])
+
+    def test_stream_reports_input_errors(self):
+        import json
+        stream = self.client.post("/analyze", data={"text": "one\ntwo"}, headers={"Accept": "application/x-ndjson"})
+        events = [json.loads(line) for line in stream.get_data(as_text=True).splitlines()]
+        self.assertEqual(events[-1]["stage"], "error")
+
+    def test_limits_on_new_api_calls(self):
+        self.app._calls.clear()
+        for _ in range(self.app.LIMIT_PER_HOUR):
+            self.app.check_limits("203.0.113.5")
+        with self.assertRaises(self.app.AnalysisError):
+            self.app.check_limits("203.0.113.5")
+        self.app.check_limits("203.0.113.6")
+        self.app._calls.clear()
+
     def test_about_page_in_both_languages(self):
         self.assertIn("How this was built", self.client.get("/about?lang=en").get_data(as_text=True))
         self.assertIn("Miten tämä rakennettiin", self.client.get("/about?lang=fi").get_data(as_text=True))

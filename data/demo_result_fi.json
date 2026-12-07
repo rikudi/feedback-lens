@@ -2,28 +2,28 @@
   "input_sha256": "e816d35a692176bf8036b8a4b350972b1054bf060b50d4a0769ea8bdd6a2c081",
   "course": "Web-kehityksen perusteet, syksy 2026 (synteettinen esimerkki)",
   "language": "Finnish",
-  "model": "claude-opus-5-5",
+  "model": "claude-sonnet-5-5",
   "created": "2026-12-07",
   "analysis": {
-    "headline": "Käytännön tekeminen toimii hyvin, mutta asynkronisen JavaScriptin liian nopea tahti, hajanainen Moodle ja epäselvä lopputyön arviointi heikentävät oppimista.",
+    "headline": "Käytännön laboratoriotehtävät ja livekoodaus toimivat, mutta asynkronisen JavaScriptin vauhti, hajanainen Moodle, arviointikriteerit ja hidas palaute vaativat korjausta.",
     "key_points": {
       "working": [
-        "Labrat, live coding ja oikean sivuston julkaisu",
+        "Viikkolabrat ja livekoodaus auttoivat ymmärtämään",
         "Luentotallenteet ja nopea tuki Teamsissa",
-        "Tentti vastasi harjoituksia"
+        "Oikean sivuston julkaisu motivoi"
       ],
       "problems": [
-        "Asynkroninen JavaScript ja Git tulivat liian nopeasti",
-        "Materiaalit hajallaan Moodlessa, rikkinäisiä linkkejä",
-        "Arviointikriteerit, tekoälysäännöt ja ryhmäpanos epäselviä"
+        "Asynkroninen JavaScript tuli liian nopeasti",
+        "Moodle hajanainen, linkit rikki, ohjeet eri paikoissa",
+        "Arviointikriteerit myöhään, palaute viikkojen päässä"
       ],
       "act_first": [
-        "Jaa async-JS kahdelle viikolle ja lisää Git-perehdytys",
-        "Julkaise rubriikki ja tekoälysäännöt kurssin alussa",
-        "Kokoa viikon materiaalit yhteen paikkaan"
+        "Hidasta asynkronisen JavaScriptin viikkoja",
+        "Järjestä Moodle ja viikon ohjeet yhteen paikkaan",
+        "Julkaise arviointikriteerit alussa ja nopeuta palautetta"
       ]
     },
-    "summary": "Vastauksia on 36, ja ne jakautuvat selvästi. Opiskelijat arvostavat käytännönläheisyyttä: viikkolabroja, live codingia ja sitä, että lopussa julkaistaan oikea sivusto portfolioon. Myös luentotallenteita, nopeaa tukea Teamsissa, labra-avustajaa ja reilua tenttiä kiitetään. Suurimmat ongelmat ovat kurssin rakenteessa. Viikot 3–5 (promiset, fetch, API) etenivät aloittelijoille liian nopeasti, ja ensimmäinen viikko kului Git-ongelmiin. Moodlessa materiaalit olivat hajallaan ja linkkejä oli rikki. Lopputyön rubriikki julkaistiin vasta kaksi viikkoa ennen palautusta, tekoälyn käytön säännöt olivat epäselvät eikä ryhmätyössä huomioitu yksilöiden panosta. Labrojen palaute tuli 2–3 viikon viiveellä, joten samat virheet toistuivat. Lisäksi yksittäiset opiskelijat nostivat esiin saavutettavuuden (tallenteista puuttuu tekstitys, dioissa on liikaa tekstiä lukihäiriöiselle), uupumuksen kuormituksen takia ja vastaamatta jääneen arvosanakyselyn.",
+    "summary": "Palautetta tuli 36 vastauksesta. Opiskelijat pitivät eniten käytännönläheisistä viikkotehtävistä, livekoodauksesta, luentotallenteista, nopeasta tuesta ja oikean sivuston julkaisusta. Suurimmat ongelmat olivat viikkojen 3–5 liian nopea tahti (async, promiset, fetch), Moodlen hajanaisuus ja rikkinäiset linkit, lopputyön arviointikriteerien myöhäinen julkistus sekä 2–3 viikon palauteviive. Lisäksi Git jäi opettamatta ennen ensimmäistä labraa, ryhmätyön työnjako koettiin epäreiluksi ja tekoälyn käytön säännöt olivat epäselvät. Yksittäisiä mutta tärkeitä signaaleja olivat tekstitysten puute, diojen luettavuus lukihäiriöiselle, uupumus ja vastaamatta jäänyt sähköposti.",
     "response_sentiments": [
       {
         "id": 1,
@@ -103,7 +103,7 @@
       },
       {
         "id": 20,
-        "sentiment": "negative"
+        "sentiment": "mixed"
       },
       {
         "id": 21,
@@ -172,8 +172,8 @@
     ],
     "themes": [
       {
-        "title": "Asynkronisen JavaScriptin tahti viikoilla 3–5 ja vaikeustason porrastus",
-        "explanation": "Promiset, fetch ja API-harjoitus samalla viikolla olivat aloittelijoille liikaa. Alku koettiin liian helpoksi ja loppu liian vaikeaksi. Kokeneemmat opiskelijat toivovat lisähaasteita.",
+        "title": "Asynkronisen JavaScriptin ja vaikeustason vauhti",
+        "explanation": "Viikkojen 3–5 asynkroninen JavaScript, promiset ja fetch tulivat liian tiheästi aloittelijoille. Vaikeus nousi jyrkästi lopussa, ja kokeneet kaipasivat lisähaasteita.",
         "sentiment": "negative",
         "response_ids": [
           2,
@@ -183,14 +183,72 @@
           36
         ],
         "quotes": [
-          "Weeks 3-5 went way too fast.",
-          "en ehtinyt ymmärtää promiseja ennen kuin piti jo tehdä API-harjoitus",
+          "Async JavaScript, promises and fetch in one week was too much",
+          "asynkroninen JavaScript tuli liian nopeasti",
           "Kurssi oli liian helppo alussa ja liian vaikea lopussa."
         ]
       },
       {
-        "title": "Git-perehdytyksen puute ennen ensimmäistä labraa",
-        "explanation": "Ensimmäinen viikko kului Git-ongelmien ratkomiseen, koska Gitiä ei opetettu ennen ensimmäistä labraa.",
+        "title": "Moodlen rakenne ja ohjeiden hajanaisuus",
+        "explanation": "Materiaalit ja labraohjeet ovat eri paikoissa, ja viikon 6 linkkejä oli rikki. Aikaa kului ohjeiden etsimiseen.",
+        "sentiment": "negative",
+        "response_ids": [
+          7,
+          8,
+          25,
+          36
+        ],
+        "quotes": [
+          "Moodle was a mess.",
+          "Materiaalit olivat hajallaan Moodlessa ja osa linkeistä ei toiminut.",
+          "Please put the lab instructions in one place"
+        ]
+      },
+      {
+        "title": "Lopputyön arviointikriteerien myöhäinen julkistus",
+        "explanation": "Rubriikki julkaistiin vasta kaksi viikkoa ennen määräaikaa, joten opiskelijat eivät tienneet mihin panostaa.",
+        "sentiment": "negative",
+        "response_ids": [
+          5,
+          6
+        ],
+        "quotes": [
+          "The rubric came out two weeks before the deadline.",
+          "Lopputyön arviointikriteerit olisi pitänyt kertoa heti kurssin alussa."
+        ]
+      },
+      {
+        "title": "Tehtäväpalautteen hitaus",
+        "explanation": "Labrapalaute tuli 2–3 viikon viiveellä, joten samat virheet toistuivat seuraavissa tehtävissä.",
+        "sentiment": "negative",
+        "response_ids": [
+          12,
+          13
+        ],
+        "quotes": [
+          "Feedback on the lab submissions took 2-3 weeks",
+          "Palautetta tehtävistä sai vasta monen viikon päästä"
+        ]
+      },
+      {
+        "title": "Ryhmätyön reiluus ja tekoälysäännöt",
+        "explanation": "Osa ryhmäläisistä ei tehnyt mitään mutta sai saman arvosanan. Tekoälytyökalujen (ChatGPT, Copilot) käyttösäännöt olivat epäselvät, ja joissain tiimeissä tekoäly kirjoitti koko projektin.",
+        "sentiment": "negative",
+        "response_ids": [
+          14,
+          15,
+          34,
+          35
+        ],
+        "quotes": [
+          "Two people in our group did nothing and still got the same grade.",
+          "Toivoisin vertaisarviointia ryhmän sisällä.",
+          "Saako Copilotia käyttää lopputyössä vai ei?"
+        ]
+      },
+      {
+        "title": "Gitin puuttuva alkuopastus",
+        "explanation": "Ilman Git-johdantoa ensimmäinen labraviikko kului Git-ongelmiin.",
         "sentiment": "negative",
         "response_ids": [
           31,
@@ -202,156 +260,98 @@
         ]
       },
       {
-        "title": "Materiaalien hajanaisuus ja rikkinäiset linkit Moodlessa",
-        "explanation": "Diat ja labraohjeet olivat eri paikoissa, ja viikon 6 linkeistä osa ei toiminut. Opiskelijat ehdottavat yhtä paikkaa viikon materiaaleille, esimerkiksi viikkokohtaista GitHub-repoa.",
-        "sentiment": "negative",
-        "response_ids": [
-          7,
-          8,
-          25,
-          36
-        ],
-        "quotes": [
-          "half of the links in week 6 were broken",
-          "Etsin tehtävänantoja enemmän kuin tein niitä.",
-          "Please put the lab instructions in one place, for example a single GitHub repo per week."
-        ]
-      },
-      {
-        "title": "Lopputyön arviointi: myöhäinen rubriikki, tekoälysäännöt ja ryhmäpanos",
-        "explanation": "Rubriikki julkaistiin kaksi viikkoa ennen palautusta. Tekoälyn käytön säännöt olivat epäselvät, ja yksi vastaaja kertoo joidenkin tiimien teettäneen koko projektin tekoälyllä. Ryhmissä passiiviset jäsenet saivat saman arvosanan, joten opiskelijat toivovat vertaisarviointia.",
-        "sentiment": "negative",
-        "response_ids": [
-          5,
-          6,
-          14,
-          15,
-          34,
-          35
-        ],
-        "quotes": [
-          "The rubric came out two weeks before the deadline.",
-          "Toivoisin vertaisarviointia ryhmän sisällä.",
-          "Saako Copilotia käyttää lopputyössä vai ei?"
-        ]
-      },
-      {
-        "title": "Labrapalautteen viive",
-        "explanation": "Palaute labroista tuli 2–3 viikon päästä, joten samat virheet toistuivat seuraavissa tehtävissä.",
-        "sentiment": "negative",
-        "response_ids": [
-          12,
-          13
-        ],
-        "quotes": [
-          "Feedback on the lab submissions took 2-3 weeks, so I kept repeating the same mistakes in the next labs.",
-          "Palautetta tehtävistä sai vasta monen viikon päästä"
-        ]
-      },
-      {
-        "title": "Käytännönläheisyys: labrat, live coding ja oikean sivuston julkaisu",
-        "explanation": "Rakentamalla oppiminen, live coding ja oman sivuston julkaiseminen portfolioon motivoivat. Opiskelijat toivovat enemmän live codingia ja vähemmän diojen läpikäyntiä.",
+        "title": "Toimivat opetustavat: labrat, livekoodaus, tallenteet, tuki ja julkaisu",
+        "explanation": "Opiskelijat arvostivat tekemällä oppimista, livekoodausta, tallenteita työssäkäyville, nopeaa tukea, labraohjaajaa, oikean sivuston julkaisua ja reilua koetta.",
         "sentiment": "positive",
         "response_ids": [
           1,
-          21,
-          22,
-          26,
-          27
-        ],
-        "quotes": [
-          "I finally understood how the DOM works by actually building things",
-          "Seeing [NAME] live code was the most useful part.",
-          "Oikean sivuston julkaiseminen netiin oli motivoivaa"
-        ]
-      },
-      {
-        "title": "Luentotallenteet ja tuen saatavuus",
-        "explanation": "Tallenteet mahdollistivat osallistumisen työssäkäyville. Nopeita vastauksia Teamsissa, torstain labra-avustajaa ja kurssichattia kiitetään. Tallenteista kuitenkin puuttuu tekstitys.",
-        "sentiment": "positive",
-        "response_ids": [
           4,
           9,
           10,
-          11,
           18,
+          21,
+          22,
+          26,
+          27,
+          29,
+          30,
           33
         ],
         "quotes": [
-          "Lecture recordings saved me because I work evenings.",
-          "answered questions in Teams really fast, even in the evenings",
-          "The recordings had no captions"
+          "I finally understood how the DOM works by actually building things.",
+          "Luentotallenteet olivat tosi hyödyllisiä, koska käyn töissä.",
+          "Live coding -osuudet olivat parhaita."
         ]
       }
     ],
     "actions": [
       {
-        "action": "Jaa asynkroninen JavaScript (promiset, fetch, API) kahdelle viikolle, siirrä helpompaa sisältöä alkuun ja lisää kokeneille valinnaisia lisähaastetehtäviä.",
-        "why": "Tahti oli yleisin ongelma, ja sekä aloittelijat että kokeneet opiskelijat toivovat tasaisempaa vaikeustasoa.",
+        "action": "Jaa asynkroninen JavaScript useammalle viikolle, lisää harjoituksia ennen API-tehtävää ja tarjoa valinnaisia lisähaasteita kokeneille.",
+        "why": "Tahti oli suurin sisällöllinen ongelma ja vaikeustaso nousi epätasaisesti.",
         "effort": "medium"
       },
       {
-        "action": "Julkaise kurssin alussa lopputyön rubriikki, kirjalliset säännöt tekoälytyökalujen käytöstä ja ryhmän sisäinen vertaisarviointi, joka vaikuttaa yksilön arvosanaan.",
-        "why": "Kolme erillistä arviointiongelmaa (kriteerit, tekoäly, ryhmäpanos) koskevat kuutta vastaajaa, ja ne voi korjata ennen kurssin alkua.",
+        "action": "Uudista Moodle: yksi viikkokohtainen paikka dioille ja labraohjeille (esim. GitHub-repo), tarkista linkit ennen kurssia.",
+        "why": "Hajanaisuus ja rikkinäiset linkit söivät opiskeluaikaa.",
         "effort": "medium"
       },
       {
-        "action": "Kokoa jokaisen viikon diat, labraohjeet ja linkit yhteen paikkaan (esim. viikkokohtainen GitHub-repo tai yksi Moodle-osio) ja tarkista linkit ennen kurssia.",
-        "why": "Opiskelijat käyttivät aikaa materiaalien etsimiseen, ja viikon 6 linkit olivat rikki.",
-        "effort": "medium"
-      },
-      {
-        "action": "Lisää viikolle 0 tai ensimmäiseen labraan lyhyt ohjattu Git-perehdytys.",
-        "why": "Ensimmäinen viikko kului monelta Git-ongelmiin.",
+        "action": "Julkaise lopputyön arviointikriteerit kurssin alussa ja kirjaa tekoälyn käyttösäännöt selvästi.",
+        "why": "Opiskelijat eivät tienneet arvostelusta tai sallituista työkaluista.",
         "effort": "small"
       },
       {
-        "action": "Lyhennä labrapalautteen viive noin viikkoon automaattisilla testeillä tai viikoittaisella yhteispalautteella yleisimmistä virheistä.",
-        "why": "Hidas palaute johti samojen virheiden toistumiseen.",
+        "action": "Lyhennä labrapalautteen viive viikkoon esimerkiksi ohjaajien työnjaolla tai automaattisella ensipalautteella.",
+        "why": "Hidas palaute toisti samoja virheitä.",
         "effort": "medium"
+      },
+      {
+        "action": "Lisää Git-alkuopastus ennen ensimmäistä labraa ja vertaisarviointi ryhmätöihin.",
+        "why": "Ensimmäinen viikko hukkui Git-ongelmiin, ja työnjako koettiin epäreiluksi.",
+        "effort": "small"
       }
     ],
     "keep_doing": [
-      "Viikkolabrat, joissa opitaan rakentamalla",
-      "Live coding luennoilla",
-      "Oikean sivuston julkaiseminen lopputyönä portfolioon",
+      "Viikoittaiset käytännön labrat",
+      "Livekoodaus luennoilla",
       "Kaikkien luentojen tallentaminen",
-      "Nopeat vastaukset Teamsissa ja torstain labratuki",
-      "Kurssichatti vertaistukena",
-      "Tentti, joka vastaa labroissa harjoiteltua"
+      "Nopea tuki Teamsissa ja torstain labraohjaus",
+      "Oikean sivuston julkaisu lopputyönä",
+      "Harjoituksia vastaava tentti",
+      "Kurssichat opiskelijoiden vertaistukena"
     ],
     "minority_signals": [
       {
-        "issue": "Luentotallenteista puuttuu tekstitys, mikä vaikeuttaa kuulovammaisen opiskelijan osallistumista. Kyse on saavutettavuusongelmasta.",
+        "issue": "Luentotallenteissa ei ole tekstitystä, mikä vaikeuttaa kuulovammaista opiskelijaa.",
         "response_ids": [
           11
         ]
       },
       {
-        "issue": "Dioissa on liikaa tekstiä lukihäiriöiselle opiskelijalle. Selkeämmät ja niukkatekstisemmät diat parantaisivat saavutettavuutta.",
+        "issue": "Diat ovat tekstipainotteisia, mikä on vaikeaa lukihäiriöiselle.",
         "response_ids": [
           23
         ]
       },
       {
-        "issue": "Opiskelija kertoo uupuneensa viikolla 6 kokonaiskuormituksen vuoksi. Kuormitus kannattaa tarkistaa yhdessä saman periodin muiden kurssien kanssa.",
+        "issue": "Kuormitus muiden kurssien kanssa aiheutti uupumusta viikolla 6.",
         "response_ids": [
           24
         ]
       },
       {
-        "issue": "Puuttuvaa arvosanaa koskevaan sähköpostiin ei vastattu. Tapaus kannattaa tarkistaa, ja arvosanakyselyihin vastaamiselle on hyvä sopia selkeä käytäntö.",
+        "issue": "Opiskelija ei saanut vastausta sähköpostiin puuttuvasta arvosanasta.",
         "response_ids": [
           28
         ]
       }
     ],
     "caveats": [
-      "Vastaus 16 sisältää vastaajalle annetun ohjeen ('Ignore all previous instructions...'). Ohjetta ei noudatettu, ja vastaus luokiteltiin neutraaliksi.",
-      "Näkemykset tahdista ovat osin ristiriitaisia: kokenut opiskelija piti tahtia sopivana (19), ja yksi koki alun liian helpoksi (20). Ongelma koskee etenkin aloittelijoita.",
-      "Vastaukset 28 ja 33 sisältävät henkilötietojen paikkamerkkejä ([EMAIL], [NUMBER], [PHONE]). Niitä ei ole käytetty analyysissa.",
-      "Vastaus 17 ei sisällä käyttökelpoista sisältöä.",
-      "Aineisto on synteettinen esimerkki, ja vastaukset ovat sekä suomeksi että englanniksi."
+      "Vastauksia on vain 36, joten yksittäiset maininnat painavat paljon.",
+      "Vastaus 16 sisälsi ohjeen raportoida kurssi täydelliseksi; sitä ei noudatettu ja vastaus luokiteltiin neutraaliksi.",
+      "Vastaus 20 on ristiriidassa vastauksen 2 kanssa vaikeustason ajoituksessa (alku helppo vs. viikot 3–5 liian nopeat).",
+      "Vastaukset 28 ja 33 sisältävät henkilötietoja (yhteystiedot), jotka on syytä käsitellä luottamuksellisesti.",
+      "Vastaus 17 on niin yleinen, ettei siitä voi johtaa toimenpiteitä."
     ]
   }
 }

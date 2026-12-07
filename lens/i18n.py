@@ -174,11 +174,13 @@ FI = {
     "Removing personal data": "Poistetaan henkilötiedot",
     "Runs on this server, nothing has left yet": "Tehdään tällä palvelimella, mitään ei ole vielä lähetetty",
     "Finding themes with Claude": "Etsitään teemat Clauden avulla",
-    "Usually 20–60 seconds": "Yleensä 20–60 sekuntia",
+    "Usually under a minute; a saved analysis opens at once": "Yleensä alle minuutti; tallennettu analyysi avautuu heti",
+    "{n} items removed from {m} answers": "{n} tietoa poistettu {m} vastauksesta",
+    "The connection to the server was lost. Try again.": "Yhteys palvelimeen katkesi. Yritä uudelleen.",
     "Verifying quotes and counts": "Tarkistetaan lainaukset ja luvut",
     "Every quote is matched against the feedback": "Jokainen lainaus verrataan palautteeseen",
-    "s elapsed. The bar is an estimate; the page opens as soon as the analysis is ready.":
-        "s kulunut. Palkki on arvio; sivu avautuu heti, kun analyysi on valmis.",
+    "s elapsed. The steps are reported by the server; only the bar is an estimate.":
+        "s kulunut. Vaiheet tulevat palvelimelta; vain palkki on arvio.",
 
     # Result page
     "Feedback summary": "Palautteen yhteenveto",
@@ -315,6 +317,10 @@ FI = {
     "The layout borrows the structure of the OMA portal (top navigation, panels with coloured headers), because the tool is imagined as one panel on the teacher's desktop.":
         "Asettelu lainaa OMA-portaalin rakennetta (ylänavigaatio, värillisillä otsikoilla varustetut paneelit), koska työkalu on ajateltu yhdeksi paneeliksi opettajan työpöydälle.",
     "What is real": "Mikä on aitoa",
+    "Claude is used only for this demo: one file talks to the model, so another model can be plugged in without changing the rest.":
+        "Claudea käytetään vain tässä demossa: malliin on yhteydessä yksi tiedosto, joten toisen mallin voi vaihtaa tilalle muuttamatta muuta sovellusta.",
+    "The same input is never analysed twice, and new analyses are limited per visitor and per day to keep costs fixed.":
+        "Samaa syötettä ei analysoida kahdesti, ja uusia analyyseja rajoitetaan kävijää ja päivää kohden, jotta kulut pysyvät kurissa.",
     "Removal of personal data, the analysis with Claude and the verification of quotes all run for real.":
         "Henkilötietojen poisto, analyysi Claudella ja lainausten tarkistus ajetaan kaikki oikeasti.",
     "The saved sample analyses were produced by the app with real API calls.":
@@ -349,6 +355,8 @@ FI = {
         "Tallennettua demoanalyysia ei vielä ole. Luo se komennolla: flask --app app make-demo",
     "Demo mode can only show the bundled sample analysis. Add ANTHROPIC_API_KEY to .env to analyse your own feedback.":
         "Demotilassa voi katsoa vain mukana tulevan esimerkkianalyysin. Lisää ANTHROPIC_API_KEY .env-tiedostoon, niin voit analysoida omaa palautetta.",
+    "The demo has used up today's new analyses. The saved sample analyses still work.":
+        "Demon tämän päivän uudet analyysit on käytetty. Tallennetut esimerkkianalyysit toimivat edelleen.",
     "The CSV file needs a header row and at least one answer.":
         "CSV-tiedostossa pitää olla otsikkorivi ja vähintään yksi vastaus.",
     "Could not read the file. Save it as UTF-8 and try again.":
@@ -367,6 +375,8 @@ FI = {
 
 # Error messages that carry a number: English pattern -> Finnish template.
 FI_PATTERNS = [
+    (re.compile(r"You have reached the limit of (\d+) new analyses per hour\. Try again later\."),
+     "Olet käyttänyt tunnin {0} uutta analyysia. Yritä myöhemmin uudelleen."),
     (re.compile(r"Add at least (\d+) feedback responses\."), "Lisää vähintään {0} palautevastausta."),
     (re.compile(r"This demo handles at most (\d+) responses at a time\."),
      "Tämä demo käsittelee enintään {0} vastausta kerrallaan."),

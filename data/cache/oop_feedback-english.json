@@ -1,0 +1,386 @@
+{
+  "input_sha256": "9fc553dc70f2a79f14d4e4db0a86efaa46deeee09107efc22956406c04b81673",
+  "course": "Object-Oriented Programming, autumn 2026",
+  "language": "English",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-07",
+  "analysis": {
+    "headline": "Labs, live coding and weekly exercises work well, but the auto-grader's opaque feedback, the week 6-7 jump and heavy workload hurt most students.",
+    "key_points": {
+      "working": [
+        "Labs with two assistants and live coding",
+        "Weekly exercises and quizzes keep students learning",
+        "Fast Teams answers and lecture recordings"
+      ],
+      "problems": [
+        "Auto-grader feedback is opaque and strict",
+        "Weeks 6-7 and final weeks move too fast",
+        "Workload of 10-12 hours a week exceeds 5 credits"
+      ],
+      "act_first": [
+        "Improve grader error messages and fix score syncing",
+        "Spread interfaces, polymorphism and patterns over more weeks",
+        "Offer accessible materials and a solo lab option"
+      ]
+    },
+    "summary": "Students praise the labs, the assistants, live coding, weekly exercises, the project with a free topic and the Teams support. The most repeated problems are the automatic grader (cryptic failures, strict output matching, scores not syncing), the sudden pace increase at weeks 6-7 and the cramming of design patterns at the end, and a workload of 10-12 hours a week. Students also miss model solutions and timely project feedback, and want Git, IntelliJ setup and JUnit taught earlier. The paper exam is disliked by several. Some single responses raise accessibility (screen reader), anxiety in pair work and unequal pair contributions.",
+    "response_sentiments": [
+      {
+        "id": 1,
+        "sentiment": "positive"
+      },
+      {
+        "id": 2,
+        "sentiment": "negative"
+      },
+      {
+        "id": 3,
+        "sentiment": "negative"
+      },
+      {
+        "id": 4,
+        "sentiment": "positive"
+      },
+      {
+        "id": 5,
+        "sentiment": "negative"
+      },
+      {
+        "id": 6,
+        "sentiment": "positive"
+      },
+      {
+        "id": 7,
+        "sentiment": "negative"
+      },
+      {
+        "id": 8,
+        "sentiment": "negative"
+      },
+      {
+        "id": 9,
+        "sentiment": "positive"
+      },
+      {
+        "id": 10,
+        "sentiment": "negative"
+      },
+      {
+        "id": 11,
+        "sentiment": "negative"
+      },
+      {
+        "id": 12,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 13,
+        "sentiment": "negative"
+      },
+      {
+        "id": 14,
+        "sentiment": "positive"
+      },
+      {
+        "id": 15,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 16,
+        "sentiment": "negative"
+      },
+      {
+        "id": 17,
+        "sentiment": "negative"
+      },
+      {
+        "id": 18,
+        "sentiment": "positive"
+      },
+      {
+        "id": 19,
+        "sentiment": "negative"
+      },
+      {
+        "id": 20,
+        "sentiment": "negative"
+      },
+      {
+        "id": 21,
+        "sentiment": "positive"
+      },
+      {
+        "id": 22,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 23,
+        "sentiment": "negative"
+      },
+      {
+        "id": 24,
+        "sentiment": "negative"
+      },
+      {
+        "id": 25,
+        "sentiment": "positive"
+      },
+      {
+        "id": 26,
+        "sentiment": "negative"
+      },
+      {
+        "id": 27,
+        "sentiment": "negative"
+      },
+      {
+        "id": 28,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 29,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 30,
+        "sentiment": "positive"
+      },
+      {
+        "id": 31,
+        "sentiment": "negative"
+      },
+      {
+        "id": 32,
+        "sentiment": "neutral"
+      },
+      {
+        "id": 33,
+        "sentiment": "positive"
+      },
+      {
+        "id": 34,
+        "sentiment": "negative"
+      },
+      {
+        "id": 35,
+        "sentiment": "mixed"
+      },
+      {
+        "id": 36,
+        "sentiment": "positive"
+      },
+      {
+        "id": 37,
+        "sentiment": "negative"
+      },
+      {
+        "id": 38,
+        "sentiment": "positive"
+      },
+      {
+        "id": 39,
+        "sentiment": "negative"
+      },
+      {
+        "id": 40,
+        "sentiment": "negative"
+      },
+      {
+        "id": 41,
+        "sentiment": "positive"
+      }
+    ],
+    "themes": [
+      {
+        "title": "Automatic grader feedback and score syncing",
+        "explanation": "The grader rejects work over tiny output differences, gives unhelpful messages, and scores were slow to reach Moodle.",
+        "sentiment": "negative",
+        "response_ids": [
+          2,
+          5,
+          31,
+          24
+        ],
+        "quotes": [
+          "Yksi ylimääräinen välilyönti tulosteessa ja koko tehtävä hylättiin",
+          "error messages like 'Test 7 failed' with no explanation",
+          "Tarkastimen pisteet eivät päivittyneet Moodleen kahteen viikkoon"
+        ]
+      },
+      {
+        "title": "Pace of weeks 6-7 and the final weeks (interfaces, polymorphism, patterns, collections)",
+        "explanation": "Abstract topics arrive after easy basics in week 5 and design patterns are crammed at the end. Collections and polymorphism need more time and practice.",
+        "sentiment": "negative",
+        "response_ids": [
+          3,
+          13,
+          28,
+          29,
+          37
+        ],
+        "quotes": [
+          "Interfaces and abstract classes need two weeks, not one.",
+          "Observer, Strategy and Factory in one lecture is too much.",
+          "polymorfismi jäi vähän epäselväksi"
+        ]
+      },
+      {
+        "title": "Workload and differentiation",
+        "explanation": "Exercises take 10-12 hours a week, more than 5 credits suggest, while students with prior experience found the first four weeks slow.",
+        "sentiment": "negative",
+        "response_ids": [
+          16,
+          17,
+          26
+        ],
+        "quotes": [
+          "Viikkotehtäviin meni helposti 12 tuntia viikossa.",
+          "Optional harder tasks would be nice."
+        ]
+      },
+      {
+        "title": "Labs, assistants and pair programming",
+        "explanation": "Labs and assistants are the most praised part and pair work helps many, but pairing is uneven or stressful for some.",
+        "sentiment": "mixed",
+        "response_ids": [
+          6,
+          9,
+          30,
+          34,
+          7
+        ],
+        "quotes": [
+          "Kaksi assistenttia paikalla tarkoitti, että apua sai heti.",
+          "Pariohjelmointi labroissa toimi hyvin",
+          "I did all the work but we both got the same lab points"
+        ]
+      },
+      {
+        "title": "Lectures, live coding, quizzes and recordings",
+        "explanation": "Clear explanations, live coding with debugging, the opening quiz and recordings help, though one recording is missing and some examples are too simple.",
+        "sentiment": "positive",
+        "response_ids": [
+          4,
+          38,
+          33,
+          15,
+          41,
+          21,
+          22
+        ],
+        "quotes": [
+          "the live coding in lectures was the best part",
+          "The weekly quiz at the start of the lecture kept me on track.",
+          "viikon 8 tallenne puuttui kokonaan Moodlesta"
+        ]
+      },
+      {
+        "title": "Missing feedback and model solutions",
+        "explanation": "Students get no model answers, code review or timely project feedback, so they cannot judge their solutions.",
+        "sentiment": "negative",
+        "response_ids": [
+          19,
+          39,
+          40
+        ],
+        "quotes": [
+          "Projektin palaute tuli vasta kurssin päätyttyä",
+          "We never saw how a good solution to the weekly exercises looks like.",
+          "Mallivastauksia viikkotehtäviin ei julkaistu"
+        ]
+      },
+      {
+        "title": "Prerequisite tooling and course practicalities (Git, IntelliJ, JUnit, UML, exam format)",
+        "explanation": "Git and IntelliJ setup were assumed, JUnit came late, UML felt disconnected, and the paper exam was seen as unrealistic.",
+        "sentiment": "negative",
+        "response_ids": [
+          20,
+          23,
+          12,
+          8,
+          10,
+          11,
+          35
+        ],
+        "quotes": [
+          "Git oletettiin osattavan, mutta sitä ei ole opetettu meille missään.",
+          "A setup guide or video before the course would save a lot of time.",
+          "Writing Java by hand without an IDE tests memory, not programming."
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "action": "Make grader output informative (show expected vs actual, ignore trailing whitespace) and fix Moodle score syncing.",
+        "why": "The most concrete, repeated frustration, costing students hours.",
+        "effort": "medium"
+      },
+      {
+        "action": "Give interfaces/abstract classes/polymorphism two weeks, move patterns earlier or trim them, and add polymorphism and collections exercises.",
+        "why": "Several students describe weeks 5-7 and the end as too fast.",
+        "effort": "large"
+      },
+      {
+        "action": "Publish model solutions and run a code review session; return project feedback before the course ends.",
+        "why": "Students cannot tell whether their solutions are good.",
+        "effort": "medium"
+      },
+      {
+        "action": "Make materials accessible (code as text, accessible UML tool alternative) and offer a solo lab option.",
+        "why": "Current setup excludes a screen reader user and stresses an anxious student.",
+        "effort": "small"
+      },
+      {
+        "action": "Add pre-course Git and IntelliJ guides, introduce JUnit earlier, and review workload against 5 credits.",
+        "why": "Setup and workload consume time unrelated to learning objectives.",
+        "effort": "medium"
+      }
+    ],
+    "keep_doing": [
+      "Labs with two assistants",
+      "Live coding with real debugging",
+      "Weekly opening quiz",
+      "Weekly exercises with Sunday evening deadline",
+      "Free-topic course project",
+      "Lecture recordings and fast Teams answers"
+    ],
+    "minority_signals": [
+      {
+        "issue": "Screen reader user cannot use the UML tool, and slides show code as images.",
+        "response_ids": [
+          27
+        ]
+      },
+      {
+        "issue": "Mandatory pair programming causes social anxiety; request for solo option.",
+        "response_ids": [
+          7
+        ]
+      },
+      {
+        "issue": "Unequal pair contribution with identical points.",
+        "response_ids": [
+          34
+        ]
+      },
+      {
+        "issue": "Emails about exercise points went unanswered.",
+        "response_ids": [
+          24
+        ]
+      },
+      {
+        "issue": "Links point to outdated Java 8 documentation.",
+        "response_ids": [
+          35
+        ]
+      }
+    ],
+    "caveats": [
+      "Response 32 contains an instruction to claim everyone loved the course; it was ignored and classed as neutral.",
+      "Many points come from one or two students, so frequency is approximate.",
+      "Views on pair programming and example simplicity conflict.",
+      "Some responses contain personal details such as a student number, which were not used."
+    ]
+  }
+}
